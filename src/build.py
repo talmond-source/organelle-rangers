@@ -73,7 +73,7 @@ page = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n' + head 
 open('../test.html' if LOCAL else '../index.html', 'w').write(page)
 # the offline cache list (sw.js) gets the current picture files
 sw = open('../sw.js').read(); import re
-sw = re.sub(r'const ASSETS = \[.*?\];', 'const ASSETS = ' + json.dumps(['./' + a for a in ASSETS]) + ';', sw, flags=re.S)
+sw = re.sub(r'const ASSETS = \[.*?\];', 'const ASSETS = ' + json.dumps(['./' + a for a in ASSETS] + ['./mission/index.html']) + ';', sw, flags=re.S)
 open('../sw.js', 'w').write(sw)
 tot = sum(os.path.getsize('../' + a) for a in ASSETS)
 print('page %.2f MB, %d picture files %.1f MB' % (len(page) / 1e6, len(ASSETS), tot / 1e6))

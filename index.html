@@ -386,6 +386,7 @@ body.smui #pad{display:none!important}
 }
 #smDiff b{color:#7dff7a;font-weight:400} #smDiff.hard b{color:var(--red)}
 #buildTag{position:absolute;right:.8cqw;bottom:.6cqw;z-index:20;font:400 .8cqw var(--px);color:rgba(255,255,255,.35);pointer-events:none}
+#smMission{position:fixed;inset:0;z-index:60;background:#07060c}#smMission iframe{width:100%;height:100%;border:0;display:block}
 #smNarr{position:absolute;left:8cqw;right:8cqw;bottom:2.4cqw;z-index:9;padding:1.2cqw 1.8cqw;background:rgba(8,6,16,.92);border:.3cqw solid var(--gold);cursor:pointer;font-family:var(--ui)}
 #smNarr b{font-family:var(--px);font-size:1.1cqw;color:var(--gold);font-weight:400} #smNarrT{margin:.6cqw 0 0;font-size:2.2cqw;font-weight:700;line-height:1.35;color:#fff}
 #smNarrMore{margin-top:.5cqw;font-family:var(--px);font-size:.9cqw;color:var(--mute);animation:blink 1s steps(2) infinite}
@@ -469,7 +470,7 @@ body.smui #pad{display:none!important}
       </div>
       <!-- pause -->
       <div class="menu res" id="pause" hidden><div class="card"><h2>PAUSED</h2><div class="mlist" id="pauseList" style="margin:0 auto"><button class="mbtn" data-p="resume">RESUME</button><button class="mbtn" data-p="dummy">TRAINING DUMMY: <small id="dumMode"></small></button><button class="mbtn" data-p="moves">MOVE LIST</button><button class="mbtn" data-p="select">CHARACTER SELECT</button><button class="mbtn" data-p="menu">MAIN MENU</button></div></div></div>
-      <div id="buildTag">v19</div>
+      <div id="buildTag">v20</div>
       <!-- story mode ("Hijacked"): story2d.js -->
       <div id="story" hidden>
         <button id="smQuit" hidden>☰ SAVE &amp; STORY MAP <small>ESC</small></button>
@@ -489,6 +490,7 @@ body.smui #pad{display:none!important}
         <div class="sp" id="smEnd" hidden><div class="card smcard"><h2>THE CELL IS SAFE!</h2><p>You finished <b>Hijacked</b>. Questions right on the first try:</p><div id="smEndScore"></div><p id="smEndPct"></p>
           <div class="smrow"><button class="mbtn" id="smEndCard">DOWNLOAD REPORT CARD (PDF)</button><button class="mbtn" id="smEndMap">STORY MAP</button></div></div></div>
       </div>
+      <div id="smMission" hidden></div>
       <div id="smNarr" hidden><b id="smNarrN"></b><p id="smNarrT"></p><div id="smNarrMore" hidden>▶ <span class="kb">PRESS ENTER OR TAP TO CONTINUE</span><span class="gpad">PRESS A TO CONTINUE</span></div></div>
       <!-- results -->
       <div class="menu res" id="results" hidden><div class="card"><h2 id="resT"></h2><div class="tower" id="towerRow"></div><p id="resP"></p><div class="mlist" id="resList" style="margin:0 auto"></div></div></div>
@@ -565,7 +567,7 @@ const DOMAIN_DATA = {"atp": {"bg": "assets/domain/atp/bg.8afbd7203c.jpg", "poses
 const DOMAIN_META = {"nucleus": {"bg": {"size": [1672, 941], "floor": 790}, "poses": {"cell": [209, 245], "base": 241, "frames": [[51, 17, 106, 224], [4, 17, 201, 224], [33, 4, 142, 237], [51, 15, 106, 226]]}, "vault": {"cell": [320, 290], "base": 286, "frames": [[16, 4, 300, 282], [4, 4, 312, 282]], "body": [16, 4, 300, 282], "hole": [182.2, 174.9, 60.5]}, "mascot": {"cell": [238, 238], "base": 234, "frames": [[23, 114, 192, 120], [37, 4, 164, 230], [29, 7, 180, 227], [4, 6, 230, 228]]}}, "golgi": {"bg": {"size": [1672, 941], "floor": 770}, "poses": {"cell": [218, 232], "base": 228, "frames": [[58, 4, 102, 224], [13, 7, 192, 221], [6, 26, 206, 202], [4, 20, 210, 208]]}, "gift": {"cell": [378, 358], "base": 354, "frames": [[39, 5, 300, 349], [11, 201, 356, 153], [7, 4, 363, 350], [4, 156, 370, 198]]}}, "rougher": {"bg": {"size": [1672, 941], "floor": 795}, "poses": {"cell": [202, 232], "base": 228, "frames": [[60, 4, 82, 224], [5, 16, 191, 212], [4, 25, 194, 203], [4, 23, 193, 205]]}, "vesicle": {"cell": [364, 354], "base": 350, "frames": [[39, 130, 286, 220], [32, 42, 300, 308], [4, 4, 356, 346], [88, 186, 187, 164]]}}, "crispr": {"bg": {"size": [1672, 941], "floor": 800}, "poses": {"cell": [191, 248], "base": 244, "frames": [[61, 20, 68, 224], [4, 24, 183, 220], [18, 4, 155, 240], [13, 18, 165, 226]]}, "cas9": {"cell": [308, 200], "base": 196, "frames": [[4, 4, 300, 192], [10, 16, 287, 180]]}}, "rna": {"bg": {"size": [1672, 941], "floor": 790}, "poses": {"cell": [190, 232], "base": 228, "frames": [[57, 4, 75, 224], [5, 20, 179, 208], [15, 6, 160, 222], [4, 94, 182, 134]]}, "dicer": {"cell": [308, 251], "base": 247, "frames": [[4, 11, 300, 236], [20, 4, 268, 243]]}, "smoke": {"cell": [400, 335], "base": 331, "frames": [[70, 77, 260, 254], [4, 4, 392, 327]]}}, "mito": {"bg": {"size": [1672, 941], "floor": 820}, "poses": {"cell": [228, 232], "base": 228, "frames": [[76, 4, 75, 224], [16, 22, 195, 206], [32, 35, 163, 193], [4, 35, 220, 193]]}}, "dna": {"bg": {"size": [1672, 941], "floor": 770}, "poses": {"cell": [212, 232], "base": 228, "frames": [[68, 4, 76, 224], [22, 22, 168, 206], [4, 38, 204, 190], [9, 29, 193, 199]]}, "heads": {"cell": [308, 279], "base": 275, "frames": [[4, 28, 300, 247], [7, 4, 294, 271]]}, "enzymes": {"cell": [256, 228], "base": 224, "frames": [[18, 4, 220, 220], [4, 22, 248, 202]]}}, "mitosis": {"bg": {"size": [1672, 941], "floor": 790, "poles": [[144, 243], [1519, 244]]}, "poses": {"cell": [219, 234], "base": 230, "frames": [[63, 6, 93, 224], [5, 4, 208, 226], [4, 17, 211, 213], [4, 19, 211, 211]]}, "props": {"cell": [191, 209], "base": 205, "frames": [[35, 5, 120, 200], [35, 5, 120, 200], [64, 4, 62, 201], [4, 40, 183, 165]]}}, "phage": {"bg": {"size": [1672, 941], "floor": 790}, "poses": {"cell": [207, 232], "base": 228, "frames": [[40, 4, 127, 224], [11, 6, 184, 222], [13, 13, 180, 215], [4, 4, 199, 224]]}, "props": {"cell": [161, 208], "base": 204, "frames": [[12, 4, 136, 200], [13, 31, 135, 173], [39, 89, 83, 115], [4, 48, 153, 156]]}}, "cytoplasm": {"bg": {"size": [1672, 941], "floor": 790}, "poses": {"cell": [204, 232], "base": 228, "frames": [[53, 4, 97, 224], [8, 10, 188, 218], [22, 32, 160, 196], [4, 15, 196, 213]]}, "motors": {"cell": [206, 240], "base": 236, "frames": [[50, 20, 105, 216], [66, 16, 74, 220], [4, 4, 198, 232], [5, 5, 196, 231]]}}, "ribosome": {"bg": {"size": [1672, 941], "floor": 790}, "poses": {"cell": [205, 234], "base": 230, "frames": [[55, 6, 94, 224], [8, 4, 188, 226], [4, 30, 197, 200], [9, 26, 186, 204]]}, "props": {"cell": [248, 253], "base": 249, "frames": [[4, 4, 240, 245], [29, 24, 189, 225], [53, 41, 142, 208], [10, 30, 227, 219]]}, "gap": 0.629}, "lysosome": {"bg": {"size": [1672, 941], "floor": 790, "pumps": [[150, 600], [335, 262], [836, 170], [1335, 262], [1525, 600]]}, "poses": {"cell": [198, 232], "base": 228, "frames": [[61, 4, 75, 224], [8, 5, 182, 223], [14, 25, 169, 203], [4, 28, 190, 200]]}, "props": {"cell": [242, 248], "base": 244, "frames": [[21, 61, 200, 183], [18, 40, 205, 204], [4, 49, 234, 195], [16, 4, 210, 240]]}}, "atp": {"bg": {"size": [1671, 941], "floor": 790}, "poses": {"cell": [187, 232], "base": 228, "frames": [[46, 4, 94, 224], [4, 16, 179, 212], [4, 13, 178, 215], [33, 11, 120, 217]]}, "props": {"cell": [308, 311], "base": 307, "frames": [[4, 4, 300, 303], [76, 6, 155, 301], [55, 109, 197, 198]]}}, "membrane": {"bg": {"size": [1672, 941], "floor": 760}, "poses": {"cell": [218, 235], "base": 231, "frames": [[61, 7, 96, 224], [14, 7, 190, 224], [20, 4, 178, 227], [4, 34, 210, 197]]}, "props": {"cell": [232, 259], "base": 255, "frames": [[16, 46, 200, 209], [4, 16, 224, 239], [65, 12, 102, 243], [21, 4, 190, 251]]}}, "smoother": {"bg": {"size": [1672, 941], "floor": 740, "nerves": [[340, 228], [836, 222], [1330, 228]], "sacs": [[230, 285], [175, 500], [250, 680], [1420, 285], [1500, 500], [1420, 680]]}, "poses": {"cell": [196, 238], "base": 234, "frames": [[59, 10, 77, 224], [4, 10, 188, 224], [14, 26, 168, 208], [42, 4, 111, 230]]}, "props": {"cell": [273, 276], "base": 272, "frames": [[36, 70, 200, 202], [18, 4, 236, 268], [24, 31, 224, 241], [4, 50, 265, 222]]}}};
 const INTRO_DATA = {"blade-stop-closeup": "assets/intro/blade-stop-closeup.f680abc292.webp", "blade-stop-wide": "assets/intro/blade-stop-wide.f961984408.webp", "crispr-leap": "assets/intro/crispr-leap.11f9d1a957.webp", "dna1": "assets/intro/dna1.0433a21b5a.webp", "dna2": "assets/intro/dna2.e4776e4842.webp", "logo": "assets/intro/logo.3e9342568a.webp", "lyso-blindside": "assets/intro/lyso-blindside.49e45c169a.webp", "nucleus-call": "assets/intro/nucleus-call.ffe4a278ab.webp", "phage-inject": "assets/intro/phage-inject.008a14d49f.webp", "phage-looms": "assets/intro/phage-looms.87fa309aed.webp", "phage-rise": "assets/intro/phage-rise.42bdfb8afc.webp", "rc-atp": "assets/intro/rc-atp.29218aad4a.webp", "rc-crispr": "assets/intro/rc-crispr.6de78f454f.webp", "rc-cytoplasm": "assets/intro/rc-cytoplasm.0bd440aa46.webp", "rc-dna": "assets/intro/rc-dna.61df8f25a4.webp", "rc-golgi": "assets/intro/rc-golgi.7a10d31c58.webp", "rc-lysosome": "assets/intro/rc-lysosome.a3b4cce05d.webp", "rc-membrane": "assets/intro/rc-membrane.c435df9738.webp", "rc-mito": "assets/intro/rc-mito.57aca003cb.webp", "rc-mitosis": "assets/intro/rc-mitosis.888acc98c8.webp", "rc-nucleus": "assets/intro/rc-nucleus.3f79c1c323.webp", "rc-ribosome": "assets/intro/rc-ribosome.8bd4f322b5.webp", "rc-rna": "assets/intro/rc-rna.7d948e5870.webp", "rc-rougher": "assets/intro/rc-rougher.a33cb9b4d5.webp", "rc-smoother": "assets/intro/rc-smoother.46900be7aa.webp", "stage": "assets/intro/stage.55a8221ca2.webp", "visor-reflection": "assets/intro/visor-reflection.db608ffb8d.webp", "visor1": "assets/intro/visor1.ff405b0edc.webp", "visor2": "assets/intro/visor2.18f6af453e.webp"};
 const INTRO_META = {"shots": {"phage-rise": [1672, 941], "phage-inject": [1672, 941], "lyso-blindside": [1672, 941], "phage-looms": [1672, 941], "crispr-leap": [1672, 941], "blade-stop-closeup": [1671, 941], "blade-stop-wide": [1672, 941], "visor-reflection": [1672, 941], "nucleus-call": [1672, 941], "visor1": [808, 941], "visor2": [808, 941], "dna1": [808, 941], "dna2": [808, 941], "stage": [1672, 941]}, "rollcall": {"atp": {"cell": [446, 529], "base": 525, "frames": [[62, 36, 322, 489], [4, 139, 438, 386], [36, 4, 373, 521], [115, 16, 215, 509]]}, "ribosome": {"cell": [449, 533], "base": 529, "frames": [[67, 36, 315, 493], [4, 135, 441, 394], [37, 4, 374, 525], [117, 20, 214, 509]]}, "rougher": {"cell": [456, 533], "base": 529, "frames": [[66, 32, 324, 497], [4, 106, 448, 423], [43, 4, 369, 525], [134, 20, 187, 509]]}, "golgi": {"cell": [456, 528], "base": 524, "frames": [[66, 33, 323, 491], [4, 138, 448, 386], [22, 4, 412, 520], [112, 15, 232, 509]]}, "cytoplasm": {"cell": [523, 517], "base": 513, "frames": [[103, 16, 317, 497], [35, 79, 453, 434], [4, 14, 515, 499], [151, 4, 221, 509]]}, "membrane": {"cell": [456, 531], "base": 527, "frames": [[78, 35, 300, 492], [4, 128, 448, 399], [52, 4, 352, 523], [119, 18, 218, 509]]}, "mito": {"cell": [493, 517], "base": 513, "frames": [[89, 23, 314, 490], [25, 99, 443, 414], [4, 12, 485, 501], [161, 4, 170, 509]]}, "nucleus": {"cell": [464, 534], "base": 530, "frames": [[73, 35, 317, 495], [4, 131, 456, 399], [57, 4, 349, 526], [111, 21, 242, 509]]}, "smoother": {"cell": [453, 530], "base": 526, "frames": [[73, 35, 306, 491], [4, 75, 445, 451], [39, 4, 374, 522], [139, 17, 175, 509]]}, "lysosome": {"cell": [467, 517], "base": 513, "frames": [[61, 13, 345, 500], [4, 84, 459, 429], [10, 88, 446, 425], [148, 4, 171, 509]]}, "dna": {"cell": [467, 532], "base": 528, "frames": [[74, 31, 319, 497], [4, 86, 459, 442], [28, 4, 411, 524], [147, 19, 172, 509]]}, "rna": {"cell": [470, 529], "base": 525, "frames": [[80, 20, 310, 505], [4, 115, 462, 410], [136, 4, 198, 521], [150, 16, 169, 509]]}, "mitosis": {"cell": [499, 522], "base": 518, "frames": [[95, 24, 309, 494], [18, 118, 462, 400], [4, 4, 491, 514], [144, 9, 210, 509]]}, "crispr": {"cell": [470, 541], "base": 537, "frames": [[75, 50, 320, 487], [4, 106, 462, 431], [55, 4, 360, 533], [157, 28, 155, 509]]}}, "logo": [1200, 623]};
-const STORY_DATA = {"atp-a": "assets/story/atp-a.a874060b75.webp", "atp-b": "assets/story/atp-b.0c42dc22cb.webp", "crispr-a": "assets/story/crispr-a.b157976d95.webp", "crispr-b": "assets/story/crispr-b.7692cb5804.webp", "cytoplasm-a": "assets/story/cytoplasm-a.a7ff56adc0.webp", "cytoplasm-b": "assets/story/cytoplasm-b.db506fe7fd.webp", "dna-a": "assets/story/dna-a.a84e31fd6c.webp", "dna-b": "assets/story/dna-b.5db14870bc.webp", "finale-a": "assets/story/finale-a.b0fd6e7ca9.webp", "finale-b": "assets/story/finale-b.4abff8a51c.webp", "golgi-a": "assets/story/golgi-a.f3b2639564.webp", "golgi-b": "assets/story/golgi-b.2059895c03.webp", "lysosome-a": "assets/story/lysosome-a.0770db8201.webp", "lysosome-b": "assets/story/lysosome-b.dcb6fe2d33.webp", "membrane-a": "assets/story/membrane-a.d60ea04bf2.webp", "membrane-b": "assets/story/membrane-b.9bf423f591.webp", "mito-a": "assets/story/mito-a.307fab5b88.webp", "mito-b": "assets/story/mito-b.3d5e9509af.webp", "mitosis-a": "assets/story/mitosis-a.fa1d954f25.webp", "mitosis-b": "assets/story/mitosis-b.6cbe156bce.webp", "nucleus-a": "assets/story/nucleus-a.bfbf4ddf47.webp", "nucleus-b": "assets/story/nucleus-b.409df224e3.webp", "ribosome-a": "assets/story/ribosome-a.7d0522bc61.webp", "ribosome-b": "assets/story/ribosome-b.73727ff16a.webp", "rna-a": "assets/story/rna-a.2cba9e0515.webp", "rna-b": "assets/story/rna-b.1072a05599.webp", "rougher-a": "assets/story/rougher-a.1962c69d13.webp", "rougher-b": "assets/story/rougher-b.5086e4d430.webp", "smoother-a": "assets/story/smoother-a.7502a2c52b.webp", "smoother-b": "assets/story/smoother-b.55846b240d.webp"};
+const STORY_DATA = {"atp-a": "assets/story/atp-a.a874060b75.webp", "atp-b": "assets/story/atp-b.0c42dc22cb.webp", "atp-m": "assets/story/atp-m.aa2a63705e.webp", "crispr-a": "assets/story/crispr-a.b157976d95.webp", "crispr-b": "assets/story/crispr-b.7692cb5804.webp", "crispr-m": "assets/story/crispr-m.9f2077c35d.webp", "cytoplasm-a": "assets/story/cytoplasm-a.a7ff56adc0.webp", "cytoplasm-b": "assets/story/cytoplasm-b.db506fe7fd.webp", "cytoplasm-m": "assets/story/cytoplasm-m.8506a738d0.webp", "dna-a": "assets/story/dna-a.a84e31fd6c.webp", "dna-b": "assets/story/dna-b.5db14870bc.webp", "dna-m": "assets/story/dna-m.894688214d.webp", "finale-a": "assets/story/finale-a.b0fd6e7ca9.webp", "finale-b": "assets/story/finale-b.4abff8a51c.webp", "finale-m": "assets/story/finale-m.b8eb1518f8.webp", "golgi-a": "assets/story/golgi-a.f3b2639564.webp", "golgi-b": "assets/story/golgi-b.2059895c03.webp", "golgi-m": "assets/story/golgi-m.2a98bbe9e8.webp", "lysosome-a": "assets/story/lysosome-a.0770db8201.webp", "lysosome-b": "assets/story/lysosome-b.dcb6fe2d33.webp", "lysosome-m": "assets/story/lysosome-m.165151a320.webp", "membrane-a": "assets/story/membrane-a.d60ea04bf2.webp", "membrane-b": "assets/story/membrane-b.9bf423f591.webp", "membrane-m": "assets/story/membrane-m.c56529f756.webp", "mito-a": "assets/story/mito-a.307fab5b88.webp", "mito-b": "assets/story/mito-b.3d5e9509af.webp", "mito-m": "assets/story/mito-m.5eedec35c4.webp", "mitosis-a": "assets/story/mitosis-a.fa1d954f25.webp", "mitosis-b": "assets/story/mitosis-b.6cbe156bce.webp", "mitosis-m": "assets/story/mitosis-m.f602fc98a5.webp", "nucleus-a": "assets/story/nucleus-a.bfbf4ddf47.webp", "nucleus-b": "assets/story/nucleus-b.409df224e3.webp", "nucleus-m": "assets/story/nucleus-m.3e7f31aed2.webp", "ribosome-a": "assets/story/ribosome-a.7d0522bc61.webp", "ribosome-b": "assets/story/ribosome-b.73727ff16a.webp", "ribosome-m": "assets/story/ribosome-m.9efbdac0c1.webp", "rna-a": "assets/story/rna-a.2cba9e0515.webp", "rna-b": "assets/story/rna-b.1072a05599.webp", "rna-m": "assets/story/rna-m.7afe918c0e.webp", "rougher-a": "assets/story/rougher-a.1962c69d13.webp", "rougher-b": "assets/story/rougher-b.5086e4d430.webp", "rougher-m": "assets/story/rougher-m.ad1383c007.webp", "smoother-a": "assets/story/smoother-a.7502a2c52b.webp", "smoother-b": "assets/story/smoother-b.55846b240d.webp", "smoother-m": "assets/story/smoother-m.8ee242b1f7.webp"};
 </script>
 <script>
 const KITS_READY = { atp: 1, ribosome: 1, rougher: 1, golgi: 1, cytoplasm: 1, membrane: 1, mito: 1, nucleus: 1, smoother: 1, lysosome: 1, dna: 1, rna: 1, mitosis: 1, crispr: 1 };
@@ -2719,6 +2721,7 @@ const PAD = (() => {
     const now = {}; for (const k in B) now[k] = btn(gp, B[k]); for (let i = 0; i < 10; i++) now["b" + i] = btn(gp, i);
     if (!S.seen) { S.seen = true; const tag = document.getElementById("buildTag"); if (tag) tag.textContent += " \u00b7 pad " + (std ? "std" : "raw " + gp.buttons.length + "/" + gp.axes.length); }
     const anyNow = Object.values(now).some(Boolean) || Object.values(dir).some(Boolean);
+    if (typeof APP !== "undefined" && APP.mode === "mission") { prev = now; dirPrev = dir; return; } // a Cell Rescue mission frame reads the controller itself
     if (anyNow) setUsing(true);
     if (!active) { prev = now; dirPrev = dir; return; }
     const edge = (k) => now[k] && !prev[k];
@@ -5814,6 +5817,74 @@ const STORY = [
       why: "Proteins for the surface go from the rough ER to the Golgi, then in vesicles to the membrane." } ] },
 ];
 
+/* ---------- 1.1: each chapter's first level is a Cell Rescue mission (mission/index.html, run in a frame) ----------
+   cr = the Cell Rescue Ranger whose mission it is, zone = which of that Ranger's zones (3 = its boss zone).
+   lines = what the Rangers say before Cell Rescue's own briefing, so the mission picks up the story. */
+const MISSIONS = {
+  nucleus:   { cr: "nucleus", zone: 2, name: "Pore Lockdown", type: "PUZZLE", brief: "The cell's own messages must get out of the nucleus; the virus's must not. Work the archive's machines to lock the genome down.",
+    pre: [["NUCLEUS", "RNA is carrying the virus's message to the pores. Before I chase him, I'm locking the archive down."]],
+    post: [["NUCLEUS", "Archive sealed. Only the cell's own messages leave now."], ["NUCLEUS", "But RNA slipped out with the virus's copy. After him!"]],
+    cap: "Nuclear pores are gateways: they let the cell's mRNA out and keep the rest of the genome in." },
+  rna:       { cr: "rna", zone: 2, name: "Poly-A Run", type: "ESCORT COMBAT", brief: "Guard a real messenger RNA from the nuclear pore all the way to a healthy ribosome. Mini-phages want to chew it up.",
+    pre: [["RNA", "I carried the virus's message. Now I carry ours. This mRNA gets to a ribosome in one piece."]],
+    post: [["RNA", "Delivered. A healthy ribosome is reading our message now."], ["RNA", "Ribosome?! You're building the virus's proteins!"]],
+    cap: "The poly-A tail is a long string of A's at the end of an mRNA. It protects the message on its trip." },
+  ribosome:  { cr: "ribosome", zone: 0, name: "Interferon Cannon", type: "SHOOTER", brief: "Read the mRNA codon by codon, build a protein of your own, and fire it at the virus's spike proteins.",
+    pre: [["RIBOSOME", "Rough ER is folding virus spikes. I'll answer with a protein the cell actually needs: interferon."]],
+    post: [["RIBOSOME", "Interferon away! Their spike proteins are shredded."], ["ROUGH ER", "Stop... I'm still folding for the virus!"]],
+    cap: "Interferons are real proteins infected cells make to warn their neighbors and slow a virus down." },
+  rougher:   { cr: "rougher", zone: 0, name: "Kidnapped Ribosomes", type: "RESCUE COMBAT", brief: "The virus ripped ribosomes off the rough ER. Fight them free and get the protein line running again.",
+    pre: [["ROUGH ER", "My ribosomes! The virus pulled them right off my membranes. Every one comes back."]],
+    post: [["ROUGH ER", "Every ribosome back in its row. The protein line is running clean."], ["ROUGH ER", "Golgi... why are you stamping virus spikes onto those vesicles?"]],
+    cap: "The ribosomes stuck to the rough ER make proteins that get shipped out of the cell or built into membranes." },
+  golgi:     { cr: "golgi", zone: 1, name: "Re-label Everything", type: "SORTING PUZZLE", brief: "Tag every package with the right address and send it where it belongs. Spike-filled vesicles go to recycling.",
+    pre: [["GOLGI", "The virus has been forging my shipping labels. Every package gets checked again."]],
+    post: [["GOLGI", "Every package re-labeled. The spikes went down the recycling hatch."], ["GOLGI", "Membrane! You're letting virus particles bud right out of the cell!"]],
+    cap: "The Golgi adds chemical tags to proteins, like address labels, then ships them in vesicles." },
+  membrane:  { cr: "membrane", zone: 0, name: "Distress Beacon", type: "HOLD THE LINE", brief: "Keep the distress beacon lit while the swarm hits the membrane, long enough for a macrophage to arrive.",
+    pre: [["MEMBRANE", "Too many to stop alone. I'm calling the immune system. Keep that beacon burning!"]],
+    post: [["MEMBRANE", "The macrophage got our signal! The swarm is gone."], ["MEMBRANE", "Cytoplasm, what's in that crate? That's virus cargo!"]],
+    cap: "Infected cells display pieces of the virus on their membrane, a real signal that calls immune cells." },
+  cytoplasm: { cr: "cytoplasm", zone: 1, name: "Glycolysis Line", type: "FLOW PUZZLE", brief: "Keep glucose turning into pyruvate in the cytosol while thieves try to steal it for the virus factory.",
+    pre: [["CYTOPLASM", "Mitochondria are feeding the virus. First I keep glycolysis running out here."]],
+    post: [["CYTOPLASM", "Glycolysis is running: glucose in, pyruvate out."], ["CYTOPLASM", "Mitochondria, that energy is for the cell, not a virus factory!"]],
+    cap: "Glycolysis happens in the cytosol: one glucose splits into two pyruvate and makes a little ATP." },
+  mito:      { cr: "mito", zone: 0, name: "Ring Defense", type: "TOP-DOWN SURVIVAL", brief: "Mitochondria carry their own circular DNA. Defend the ring from the virions diving at it.",
+    pre: [["MITO", "They're after my own DNA, the ring the nucleus doesn't keep. Not today."]],
+    post: [["MITO", "My DNA ring is safe. Every gene still works for the cell."], ["MITO", "ATP? Your energy is crackling green..."]],
+    cap: "Mitochondria have their own small, circular DNA, a clue that they were once free-living bacteria." },
+  atp:       { cr: "atp", zone: 2, name: "Electron Vampires", type: "SHAKE-OFF COMBAT", brief: "Free radicals latch on and steal electrons. Shake them off and keep the energy flowing.",
+    pre: [["ATP", "Free radicals all over the power lines! Shake them loose before they burn everything."]],
+    post: [["ATP", "Radicals gone. The ATP synthase is spinning again."], ["ATP", "Smooth ER is turning lipids into virus coats!"]],
+    cap: "Free radicals are molecules missing an electron. They steal one from whatever they touch and damage it." },
+  smoother:  { cr: "smoother", zone: 1, name: "Detox Spray", type: "TOP-DOWN CLEANUP", brief: "Spray enzymes over the toxic goo the infection leaves behind. Clean floor stays clean.",
+    pre: [["SMOOTHER", "Detox is my job. Time to clean this place up."]],
+    post: [["SMOOTHER", "Toxins broken down. My tubes are clean."], ["SMOOTHER", "DNA... your helix is glowing green."]],
+    cap: "Smooth ER enzymes change toxins into forms the cell can get rid of. Liver cells are packed with it." },
+  dna:       { cr: "dna", zone: 0, name: "Copy Error", type: "BASE-PAIR PUZZLE", brief: "Fix the broken base pairs before Mitosis copies the mistakes into new cells. A pairs with T, G pairs with C.",
+    pre: [["DNA", "Mitosis is copying broken code. I fix the code first, then I fix Mitosis."]],
+    post: [["DNA", "Every base pair matched: A with T, G with C. The code is clean."], ["DNA", "Mitosis! Don't copy the cell while the virus is in control!"]],
+    cap: "Repair enzymes really do proofread DNA and swap out bases that don't pair correctly." },
+  mitosis:   { cr: "mitosis", zone: 2, name: "Stuck Switch", type: "SHOOTER", brief: "The virus jammed a growth switch on. Stop the cells that keep dividing before they fill the corridor.",
+    pre: [["MITOSIS", "Cells dividing with no checkpoint. That's how tumors start. I'm stopping it."]],
+    post: [["MITOSIS", "The tumor cells are stopped. No more dividing out of control."], ["MITOSIS", "...and there you are. The Phage itself."]],
+    cap: "Some viruses really can switch on genes that make cells divide, which is how they can cause cancer." },
+  crispr:    { cr: "crispr", zone: 3, name: "Precision", type: "BOSS", brief: "Find the PAM, match the guide RNA, and cut the viral DNA out of the genome.",
+    pre: [["CRISPR", "The prophage is hiding in the cell's own DNA. One guide, one cut."]],
+    post: [["CRISPR", "Guide matched, PAM found, cut made. The prophage is out of the genome."], ["CRISPR", "Lysosome?! Not you too!"]],
+    cap: "Bacteria invented CRISPR to cut up virus DNA. Scientists borrowed it to edit genes." },
+  lysosome:  { cr: "lysosome", zone: 0, name: "Engulf", type: "TOP-DOWN ARCADE", brief: "Swallow debris to grow, then take on bigger things. Digest the swarm.",
+    pre: [["LYSOSOME", "I attacked my own team. Let me make it right the way a lysosome does: I clean up."]],
+    post: [["LYSOSOME", "Digested. Every last piece."], ["LYSOSOME", "Your turn, Phage."]],
+    cap: "Lysosomes are sacs of digestive enzymes. They break down worn-out parts and invaders." },
+  finale:    { cr: "nucleus", zone: 3, name: "The Dragon", type: "BOSS", brief: "The Phage's genome has taken shape inside the nucleus. Drive the dragon out before the final battle.",
+    pre: [["NUCLEUS", "That's the Phage's genome, alive in my archive. Everyone together!"]],
+    post: [["NUCLEUS", "Everyone fire! CRISPR, with me: straight for its heart!"]],
+    cap: "A virus is mostly instructions: its genome takes over the cell's machines to copy itself." },
+};
+STORY.forEach((c) => { if (MISSIONS[c.id]) c.mission = MISSIONS[c.id]; });
+
+
 /* ================= Story mode controller ("Hijacked") =================
    Runs the chapters in story.js: title cards, illustrated panels with dialogue, check-in questions, the two
    story battles, the Battle 2 megaform question and the slowed, narrated megaform, then the report card.
@@ -5893,7 +5964,7 @@ const SM = {
           S.stage = "b1"; this.store();
         }
         if (ch.player === "choose" && !S.pick) { S.pick = await A(this.choose()); this.store(); }
-        if (S.stage === "b1") { await A(this.battle(ch, 1)); S.stage = "mid"; this.store(); }
+        if (S.stage === "b1") { await A(ch.mission ? this.mission(ch) : this.battle(ch, 1)); S.stage = "mid"; this.store(); }
         if (S.stage === "mid") { await A(this.panel(ch.mid, ch)); S.stage = "b2"; this.store(); }
         if (S.stage === "b2") { await A(this.battle(ch, 2)); S.stage = "end"; this.store(); }
         if (S.stage === "end") {
@@ -5914,7 +5985,7 @@ const SM = {
 
   music() { if (!AUDIO.music || AUDIO.music.kind !== "menu") APP.setMusic("menu"); },
   // this chapter's pictures (waited for, up to 10 s) and the next chapter's (in the background); older ones are let go to save memory
-  chapterArt(i) { const keys = (c) => (c ? [...c.open, c.mid, c.end].map((p) => p.img) : []), now = new Set(keys(STORY[i])), next = keys(STORY[i + 1]);
+  chapterArt(i) { const keys = (c) => (c ? [...c.open, c.mid, c.end].map((p) => p.img).concat(c.mission ? [c.id + "-m"] : []) : []), now = new Set(keys(STORY[i])), next = keys(STORY[i + 1]);
     for (const k of Object.keys(STORY_IMG)) if (!now.has(k) && !next.includes(k)) { delete STORY_IMG[k]; delete _storyLoad[k]; }
     next.forEach(storyImg); return Promise.race([Promise.all([...now].map(storyImg)), new Promise((r) => setTimeout(r, 10000))]); },
   /* a full-screen title card */
@@ -5993,7 +6064,34 @@ const SM = {
       const G = this.gen; await this.card("DEFEATED", "Try again. " + smName(ch.foe) + " is a little weaker now.", "lose"); if (G !== this.gen) return new Promise(() => {});
     }
   },
-  prefight(ch, n) { return new Promise((res) => { APP.mode = "story"; this.show("smPre"); const me = this.me(ch), fo = ch.foe;
+  /* ---------- 1.1: the chapter's Cell Rescue mission, played in a frame (mission/index.html) ---------- */
+  missionBrief(ch) { return new Promise((res) => { APP.mode = "story"; this.show("smPre"); const me = this.me(ch), fo = ch.foe, M = ch.mission;
+    this.el("smPreN").textContent = "MISSION \u00b7 " + M.type; this.el("smPreP").textContent = M.name.toUpperCase() + ". " + M.brief;
+    this.el("smPreRule").textContent = "A Cell Rescue mission: the controls are shown when it starts. Rangers can't be hurt here; the mission is about doing the organelle's real job.";
+    this.el("smPreL").style.cssText = `--c:${BYID[M.cr].hex};background-image:url(${PORTRAITS[M.cr]})`; this.el("smPreR").style.cssText = `--c:${BYID[fo] ? BYID[fo].hex : "#7c4"};background-image:url(${PORTRAITS[fo]})`;
+    this.el("smPreR").classList.toggle("inf", fo !== "phage"); this.el("smPreGo").textContent = "START MISSION";
+    this.el("smPreGo").onclick = () => { AUDIO.sfx("confirm"); res(); }; this.menuKeys(["smPreGo"]); }); },
+  async mission(ch) {
+    const M0 = ch.mission, key = (ch.id || M0.cr) + "-m", G0 = this.gen;
+    await this.panel({ img: key, side: 0, lines: M0.pre, cap: M0.cap }, ch); if (G0 !== this.gen) return new Promise(() => {});
+    await this.missionBrief(ch);
+    const S = this.S, M = ch.mission, box = this.el("smMission");
+    const r = await new Promise((res) => {
+      this.show(null); this.keyNav = null; APP.mode = "mission"; AUDIO.stopMusic();
+      const f = document.createElement("iframe"); f.title = "Cell Rescue mission"; f.setAttribute("allow", "gamepad; autoplay; fullscreen");
+      f.src = "mission/index.html?" + new URLSearchParams({ mission: M.cr, zone: M.zone, name: S.name || "Ranger" });
+      box.replaceChildren(f); box.hidden = false;
+      const end = (v) => { removeEventListener("message", on); this.missionEnd = null; box.hidden = true; box.replaceChildren(); APP.mode = "story"; this.music(); res(v); };
+      const on = (e) => { const d = e.data || {}; if (d.source !== "cell-rescue" || e.source !== f.contentWindow) return;
+        if (d.type === "ready") { try { f.focus(); f.contentWindow.focus(); } catch (_) {} }
+        else if (d.type === "done") { (d.answers || []).forEach((a) => this.record({ ch: S.ch, kind: "mission", q: a.question, right: !!a.correct, tries: a.correct ? 0 : 1, solved: true }, {})); end("done"); }
+        else if (d.type === "quit" || d.type === "error") end("quit"); };
+      addEventListener("message", on); this.missionEnd = () => end("quit");
+    });
+    if (r === "quit") throw "quit";
+    await this.panel({ img: key, side: 1, lines: M0.post }, ch);
+  },
+  prefight(ch, n) { return new Promise((res) => { APP.mode = "story"; this.show("smPre"); const me = this.me(ch), fo = ch.foe; this.el("smPreGo").textContent = "FIGHT!";
     this.el("smPreN").textContent = "BATTLE " + n + (n === 2 ? " \u00b7 MEGAFORM ROUND" : "");
     this.el("smPreP").textContent = (n === 1 ? ch.b1 : ch.b2).intro;
     this.el("smPreRule").textContent = n === 1 ? "Win with punches, kicks and specials. Megaforms are locked this round." : `Break ${smName(fo)}'s first health bar, then answer a question about ${smName(me)} to fire ${ch.mega.name}.`;
@@ -6069,14 +6167,14 @@ const SM = {
     const chDone = S.done ? STORY.length : S.ch; g.fillText(`Chapters completed: ${chDone} of ${STORY.length}${S.done ? "  (story finished!)" : ""}    Difficulty: ${S.hard ? "Hard" : "Normal"}`, 80, 435);
     g.fillStyle = "#f3f0f8"; g.fillRect(1180, 280, 440, 180); g.fillStyle = "#3a1d6e"; g.font = "bold 90px Arial"; g.textAlign = "center"; g.fillText(`${s.right}/${s.total}`, 1400, 390);
     g.font = "bold 26px Arial"; g.fillText("RIGHT ON THE FIRST TRY", 1400, 435); g.textAlign = "left";
-    g.font = "24px Arial"; g.fillStyle = "#555"; g.fillText("Each chapter has a check-in question and a megaform question. Only first tries count toward the score; later tries are shown for practice.", 80, 500);
+    g.font = "24px Arial"; g.fillStyle = "#555"; g.fillText("Each chapter has a check-in question, a mission question and a megaform question. Only first tries count toward the score.", 80, 500);
     // table
     const cols = [80, 210, 380, 1290, 1480], rowH = 46; let y = 560;
     g.fillStyle = "#3a1d6e"; g.fillRect(70, y - 36, W - 140, 50); g.fillStyle = "#fff"; g.font = "bold 24px Arial";
     ["CH", "TYPE", "QUESTION", "FIRST TRY", "TRIES"].forEach((h, i) => g.fillText(h, cols[i], y)); y += rowH;
     const rows = S.answers.filter((x) => !x.retry); g.font = "22px Arial";
     rows.forEach((r, i) => { if (y > H - 120) return; if (i % 2) { g.fillStyle = "#f6f4fa"; g.fillRect(70, y - 32, W - 140, rowH); }
-      g.fillStyle = "#1d1a24"; g.fillText(STORY[r.ch] && STORY[r.ch].finale ? "F" : String(r.ch + 1), cols[0], y); g.fillText(r.kind === "check" ? "Check-in" : "Megaform", cols[1], y);
+      g.fillStyle = "#1d1a24"; g.fillText(STORY[r.ch] && STORY[r.ch].finale ? "F" : String(r.ch + 1), cols[0], y); g.fillText(r.kind === "check" ? "Check-in" : r.kind === "mission" ? "Mission" : "Megaform", cols[1], y);
       let q = r.q; while (g.measureText(q).width > 880) q = q.slice(0, -4) + "\u2026"; g.fillText(q, cols[2], y);
       g.fillStyle = r.right ? "#127a3c" : "#b3261e"; g.font = "bold 22px Arial"; g.fillText(r.right ? "\u2714 Correct" : "\u2718 Missed", cols[3], y); g.font = "22px Arial"; g.fillStyle = "#1d1a24"; g.fillText(String(r.tries + (r.solved ? 1 : 0)), cols[4], y); y += rowH; });
     if (!rows.length) { g.fillStyle = "#777"; g.fillText("No questions answered yet.", cols[2], y); }

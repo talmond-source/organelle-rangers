@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["index.html", "assets/**", "mobile/**", ".github/workflows/ios.yml"]
+    paths: ["index.html", "assets/**", "mission/**", "mobile/**", ".github/workflows/ios.yml"]
 concurrency: { group: ios-build, cancel-in-progress: false }
 jobs:
   testflight:
