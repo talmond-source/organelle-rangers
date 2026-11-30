@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Art references</title>
+<style>body{font:16px system-ui;margin:20px}button{font-size:22px;padding:14px 22px;margin:8px}img{max-width:45%;vertical-align:top;margin:4px}</style>
+<button id="r">Copy Rangers sheet</button><button id="e">Copy enemy sheet</button><span id="s"></span><br>
+<img src="rangers.png"><img src="enemies.png">
+<script>
+async function cp(f){ try{ const b=await fetch(f).then(r=>r.blob()); await navigator.clipboard.write([new ClipboardItem({'image/png':b})]); s.textContent=' copied '+f+' '+b.size; }catch(x){ s.textContent=' ERR '+x.message } }
+r.onclick=()=>cp('rangers.png'); e.onclick=()=>cp('enemies.png');
+</script>
