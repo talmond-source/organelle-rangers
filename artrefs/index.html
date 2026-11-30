@@ -4,5 +4,6 @@
 <img src="rangers.png"><img src="enemies.png">
 <script>
 async function cp(f){ try{ const b=await fetch(f).then(r=>r.blob()); await navigator.clipboard.write([new ClipboardItem({'image/png':b})]); s.textContent=' copied '+f+' '+b.size; }catch(x){ s.textContent=' ERR '+x.message } }
+(async()=>{ const t=window.opener||(window.parent!==window?window.parent:null); if(!t) return; for (const f of ['rangers.png','enemies.png']) { const b=await fetch(f).then(r=>r.blob()); t.postMessage({artref:f, blob:b},'*'); } s.textContent=' sent'; })();
 r.onclick=()=>cp('rangers.png'); e.onclick=()=>cp('enemies.png');
 </script>
