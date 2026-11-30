@@ -9,7 +9,7 @@ which stays untouched.
 **Play:** https://talmond-source.github.io/organelle-rangers/ (or open `index.html` with the `assets/` folder next to it).
 
 **iPhone / iPad app:** `mobile/` wraps the game with Capacitor; every file is bundled in the app, so it plays offline.
-`.github/workflows/ios.yml` builds it on a GitHub Mac and uploads it to TestFlight (needs the four Apple secrets listed in that file).
+`.github/workflows/ios.yml` builds it on a GitHub Mac and uploads it to TestFlight (needs the one Apple key secret named in that file).
 
 ## What's in it
 
