@@ -1,0 +1,15 @@
+# Uploads store/screenshots/*.png to the App Store listing (run by hand: Actions → "Store screenshots" → Run workflow).
+name: Store screenshots
+on: { workflow_dispatch: {} }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: WV22Y9H553
+      ASC_ISSUER_ID: 208d260c-b639-406c-b56c-973a977d5db9
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APP_ID: "6841071102"
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt==2.10.1 cryptography==44.0.2
+      - run: python3 store/upload_screenshots.py
