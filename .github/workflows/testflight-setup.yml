@@ -1,0 +1,18 @@
+# One-time: internal TestFlight group "Me" (gets every build automatically) with the account holder in it.
+name: TestFlight setup
+on: { workflow_dispatch: {} }
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: WV22Y9H553
+      ASC_ISSUER_ID: 208d260c-b639-406c-b56c-973a977d5db9
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APP_ID: "6841071102"
+      TESTER_EMAIL: tombam916@icloud.com
+      TESTER_FIRST: Thomas
+      TESTER_LAST: Almond
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt==2.10.1 cryptography==44.0.2
+      - run: cd store && python3 testflight_setup.py
