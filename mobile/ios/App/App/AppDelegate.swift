@@ -43,10 +43,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
-/// The game's screen: no status bar, the home bar fades away, and swipes from the screen edges go to the
-/// game first (a second swipe still reaches iOS), so a thumb on the d-pad doesn't fling the app closed mid-fight.
+/// The game's screen: no status bar, and swipes from the screen edges go to the game first (a second swipe
+/// still reaches iOS), so a thumb on the d-pad doesn't fling the app closed mid-fight.
+/// (Capacitor already decides prefersHomeIndicatorAutoHidden and doesn't allow overriding it.)
 class GameViewController: CAPBridgeViewController {
     override var prefersStatusBarHidden: Bool { true }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 }
