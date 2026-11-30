@@ -1,0 +1,12 @@
+{
+  "appId": "com.zanmannstudios.organellerangers",
+  "appName": "Organelle Rangers",
+  "webDir": "www",
+  "backgroundColor": "#07060c",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#07060c"
+  }
+}
