@@ -1,6 +1,9 @@
 # One-time: internal TestFlight group "Me" (gets every build automatically) with the account holder in it.
 name: TestFlight setup
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      task: { description: 'setup or invite', default: setup }
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -15,4 +18,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt==2.10.1 cryptography==44.0.2
-      - run: cd store && python3 testflight_setup.py
+      - run: cd store && python3 testflight_${{ github.event.inputs.task == 'invite' && 'invite' || 'setup' }}.py
