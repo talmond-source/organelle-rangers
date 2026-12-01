@@ -261,6 +261,8 @@ body.touch #selHint,body.touch .hintline{font-size:1.5cqw}
 .logo2.in .lgw{animation:logoSlam .5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes logoSlam{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
 .logo2.small{transform:scale(.45);transform-origin:left bottom;margin-bottom:-1cqw}
+/* touch: the logo is drawn at 45% but its box keeps full height; pull that empty space out so the bigger touch buttons fit */
+body.touch #title .logo2.small{margin-top:-17cqw}
 body.story #pad{display:none!important}
 /* ---------- story mode ---------- */
 body.smui #pad{display:none!important}
@@ -472,7 +474,7 @@ body.smui #pad{display:none!important}
       </div>
       <!-- pause -->
       <div class="menu res" id="pause" hidden><div class="card"><h2>PAUSED</h2><div class="mlist" id="pauseList" style="margin:0 auto"><button class="mbtn" data-p="resume">RESUME</button><button class="mbtn" data-p="dummy">TRAINING DUMMY: <small id="dumMode"></small></button><button class="mbtn" data-p="moves">MOVE LIST</button><button class="mbtn" data-p="select">CHARACTER SELECT</button><button class="mbtn" data-p="menu">MAIN MENU</button></div></div></div>
-      <div id="buildTag">v24</div>
+      <div id="buildTag">v25</div>
       <!-- story mode ("Hijacked"): story2d.js -->
       <div id="story" hidden>
         <button id="smQuit" hidden>☰ SAVE &amp; STORY MAP <small>ESC</small></button>
