@@ -190,7 +190,7 @@ const SM = {
     await this.missionBrief(ch);
     const S = this.S, M = ch.mission, box = this.el("smMission");
     const r = await new Promise((res) => {
-      this.show(null); this.keyNav = null; APP.mode = "mission"; AUDIO.stopMusic();
+      this.show(null); this.keyNav = null; APP.mode = "mission"; APP.setMusic("mission");
       const f = document.createElement("iframe"); f.title = "Cell Rescue mission"; f.setAttribute("allow", "gamepad; autoplay; fullscreen");
       f.src = "mission/index.html?" + new URLSearchParams({ mission: M.cr, zone: M.zone, name: S.name || "Ranger" });
       box.replaceChildren(f); box.hidden = false;

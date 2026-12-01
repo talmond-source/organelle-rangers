@@ -1,7 +1,24 @@
 /* ================= Audio: synthesized arcade SFX + driving music loop (no files needed) ================= */
 const AUDIO = {
   ctx: null, on: true, music: null, vol: 0.55,
-  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = this.vol; this.master.connect(this.ctx.destination); this.noiseBuf = this.makeNoise(); } catch (e) { this.ctx = null; } },
+  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = this.vol; this.master.connect(this.ctx.destination); this.noiseBuf = this.makeNoise(); } catch (e) { this.ctx = null; } this.loadTrack(); },
+  /* ---- the game's music: one recorded track (Phage Fire) under menus, fights, the story and missions ----
+     It plays its intro once, then loops 12.8-115.2 s (the file carries 3 s past the loop end, so the loop is seamless
+     whatever padding the decoder adds). Changing screens only changes its volume; it never restarts. */
+  LOOP: [12.8, 115.2], LEVEL: { menu: 0.6, fight: 0.42, mission: 0.36 }, trackBuf: null, trackState: "",
+  loadTrack() {
+    if (!this.ctx || this.trackState || typeof MUSIC_SRC === "undefined") return; this.trackState = "loading";
+    fetch(MUSIC_SRC).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((a) => new Promise((ok, no) => this.ctx.decodeAudioData(a, ok, no)))
+      .then((b) => { this.trackBuf = b; this.trackState = "ready"; const k = this.wantTrack; this.wantTrack = null; if (k && !this.music && this.on) this.startMusic(k); })
+      .catch(() => { this.trackState = "failed"; const k = this.wantTrack; this.wantTrack = null; if (k && !this.music && this.on) this.startMusic(k); });
+  },
+  playTrack(kind) {
+    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = this.trackBuf; s.loop = true; [s.loopStart, s.loopEnd] = this.LOOP;
+    g.gain.value = 0.0001; s.connect(g).connect(this.master); s.start(c.currentTime + 0.05, kind === "fight" ? this.LOOP[0] : 0);
+    this.music = { kind: "track", src: s, g, id: 0 }; this.trackLevel(kind, 0.25);
+  },
+  trackLevel(kind, ramp = 0.8) { const m = this.music; if (!m || m.kind !== "track") return; m.mode = kind; m.g.gain.setTargetAtTime(this.LEVEL[kind] ?? this.LEVEL.menu, this.ctx.currentTime, ramp / 3); },
   makeNoise() { const b = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.6, this.ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; },
   tone(f, d, type = "square", v = 0.2, when = 0, slide) { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + when; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(this.master); o.start(t); o.stop(t + d + 0.02); },
   noise(d, v = 0.3, f = 1200, q = 1, when = 0, type = "bandpass") { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + when; const s = c.createBufferSource(); s.buffer = this.noiseBuf; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(fl).connect(g).connect(this.master); s.start(t); s.stop(t + d + 0.02); },
@@ -49,7 +66,9 @@ const AUDIO = {
   },
   /* 90s arcade loop: driving bass, square lead, noise drums */
   startMusic(kind = "fight") {
-    if (!this.ctx || this.music) return; if (kind === "menu") return this.playScore(TITLE_SCORE, 0, "menu"); const c = this.ctx; const bpm = kind === "menu" ? 112 : 148, beat = 60 / bpm; let next = c.currentTime + 0.1, step = 0;
+    if (!this.ctx) return; if (this.music && this.music.kind === "track") return this.trackLevel(kind); if (this.music) return;
+    if (this.trackState === "ready") return this.playTrack(kind); if (this.trackState !== "failed" && typeof MUSIC_SRC !== "undefined") { this.wantTrack = kind; this.loadTrack(); return; }
+    if (kind === "menu") return this.playScore(TITLE_SCORE, 0, "menu"); const c = this.ctx; const bpm = kind === "menu" ? 112 : 148, beat = 60 / bpm; let next = c.currentTime + 0.1, step = 0;
     const bassA = [45, 45, 57, 45, 48, 48, 60, 48, 43, 43, 55, 43, 50, 50, 52, 55], lead = [69, 0, 72, 74, 0, 72, 69, 67, 69, 0, 64, 67, 0, 69, 72, 76];
     const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
     const g = c.createGain(); g.gain.value = 0.32; g.connect(this.master);
@@ -68,7 +87,7 @@ const AUDIO = {
     };
     this.music = { id: setInterval(tick, 50), g }; tick();
   },
-  stopMusic() { if (this.music) { clearInterval(this.music.id); try { this.music.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03); } catch (_) {} const g = this.music.g; setTimeout(() => g.disconnect(), 200); this.music = null; } },
+  stopMusic() { if (this.music) { clearInterval(this.music.id); try { this.music.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.03); } catch (_) {} const g = this.music.g, src = this.music.src; setTimeout(() => { if (src) try { src.stop(); } catch (_) {} g.disconnect(); }, 200); this.music = null; } this.wantTrack = null; },
   /* plays a step-sequenced score (see CHIP below) on the audio clock; offset = where in the score to start, in seconds.
      music.base is the audio time of the score's 0, so a cutscene can read its own time off the audio clock */
   playScore(score, offset = 0, kind = "score") {

@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('http://localhost:8123/test.html?nomovie'); await p.waitForFunction(() => typeof SPR !== 'undefined' && SPR.ready && APP.mode === 'press', null, { timeout: 120000 });
+  const st = () => p.evaluate(() => { const m = AUDIO.music; return { state: AUDIO.trackState, kind: m && m.kind, mode: m && m.mode, gain: m && +m.g.gain.value.toFixed(3), loop: m && m.src && [m.src.loopStart, m.src.loopEnd, m.src.loop], dur: AUDIO.trackBuf && +AUDIO.trackBuf.duration.toFixed(2), ctx: AUDIO.ctx && AUDIO.ctx.state }; });
+  await p.evaluate(() => { AUDIO.init(); AUDIO.on = true; SET.sound = true; APP.toTitle(); });
+  await p.waitForFunction(() => AUDIO.music && AUDIO.music.kind === 'track', null, { timeout: 20000 }); await p.waitForTimeout(1500);
+  console.log('title', JSON.stringify(await st()));
+  const src0 = await p.evaluateHandle(() => AUDIO.music.src);
+  await p.evaluate(() => { localStorage.setItem('or3story', JSON.stringify({ name: 'Tom', period: '', ch: 0, stage: 'b1', answers: [], losses: {}, done: false, pick: 'crispr' })); SM.enter(); SM.el('smGo').click(); });
+  await p.waitForTimeout(1200); for (let i = 0; i < 10 && await p.evaluate(() => SM.el('smPre').hidden); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(600); }
+  await p.click('#smPreGo'); await p.waitForTimeout(2500);
+  console.log('mission', JSON.stringify(await st()), 'same source:', await p.evaluate((s) => s === AUDIO.music.src, src0), 'APP.mode', await p.evaluate(() => APP.mode));
+  await p.evaluate(() => { SM.abort && SM.abort(); APP.toTitle(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { APP.picks = ['crispr', 'nucleus']; APP.gameMode = 'training'; APP.tower = null; APP.startFight('training'); }); await p.waitForTimeout(1500);
+  console.log('fight', JSON.stringify(await st()), 'same source:', await p.evaluate((s) => s === AUDIO.music.src, src0));
+  await p.evaluate(() => { SET.sound = false; APP.applySettings(); }); await p.waitForTimeout(400); console.log('sound off', JSON.stringify(await st()));
+  await p.evaluate(() => { SET.sound = true; APP.applySettings(); APP.setMusic('menu'); }); await p.waitForTimeout(800); console.log('sound on', JSON.stringify(await st()));
+  await p.evaluate(() => APP.toIntro()); await p.waitForTimeout(1000); console.log('intro', JSON.stringify(await st()));
+  await p.evaluate(() => APP.skipIntro()); await p.waitForTimeout(1200); console.log('after intro', JSON.stringify(await st()));
+  console.log('errs', errs.slice(0, 5)); await b.close(); })();

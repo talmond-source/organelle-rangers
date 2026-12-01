@@ -130,7 +130,7 @@ const APP = {
   applySettings() { $id("screen").classList.toggle("pixel", SET.pixel); $id("scan").classList.toggle("on", SET.scan); AUDIO.on = SET.sound; if (!SET.sound) AUDIO.stopMusic();
     $id("sSound").textContent = SET.sound ? "ON" : "OFF"; $id("sPixel").textContent = SET.pixel ? "ON" : "OFF"; $id("sScan").textContent = SET.scan ? "ON" : "OFF"; },
   screens(name) { ["title", "settings", "sel", "diff", "press", "pause", "results"].forEach((s) => ($id(s).hidden = s !== name)); },
-  setMusic(kind) { AUDIO.stopMusic(); if (SET.sound && AUDIO.ctx) AUDIO.startMusic(kind); },
+  setMusic(kind) { if (SET.sound && AUDIO.music && AUDIO.music.kind === "track") return AUDIO.trackLevel(kind); AUDIO.stopMusic(); if (SET.sound && AUDIO.ctx) AUDIO.startMusic(kind); },
   /* the intro is a pre-rendered movie (see body.html); the rangers finish loading while it plays */
   /* the story intro is drawn live (intro2d.js). A click-to-start gate comes first: browsers only allow sound after one */
   afterLoad() { if (new URLSearchParams(location.search).has("nomovie")) return this.afterMovie(); this.mode = "gate"; this.screens(null); HUD.show(false); SHOW.setVisible(false); INTRO.show(false);
