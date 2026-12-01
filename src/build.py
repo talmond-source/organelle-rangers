@@ -47,6 +47,7 @@ for d in sorted(os.listdir('domain')):
 intro = {}
 for f in sorted(os.listdir('intro')):
     if f.endswith('.webp'): intro[f[:-5]] = put('intro', f[:-5], open('intro/' + f, 'rb').read(), 'webp')
+    elif f.endswith('.mp4'): intro[f[:-4]] = put('intro', f[:-4], open('intro/' + f, 'rb').read(), 'mp4')   # Cell Rescue's colony and cell-city scenes (tools/_crvid.js)
     elif f.endswith('.png'):  # roll-call strips: high-quality lossy WebP with exact alpha
         intro[f[:-4]] = put('intro', f[:-4], webp(Image.open('intro/' + f).convert('RGBA'), quality=92, alpha_quality=100, method=6), 'webp')
 # Story mode panels (ChatGPT illustrations, two panels per picture): art/story/<key>.png -> lossy WebP

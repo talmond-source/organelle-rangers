@@ -16,7 +16,16 @@ const RC_INFO = {
   lysosome: ["LYSOSOME", "DIGESTS AND RECYCLES"],
 };
 const IIMG = {};
-function introArt() { for (const [k, src] of Object.entries(typeof INTRO_DATA === "undefined" ? {} : INTRO_DATA)) { const im = new Image(); im.src = src; IIMG[k] = im; } }
+function introArt() { for (const [k, src] of Object.entries(typeof INTRO_DATA === "undefined" ? {} : INTRO_DATA)) {
+  if (/\.mp4$/.test(src)) { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto"; v.src = src; IIMG[k] = v; continue; }
+  const im = new Image(); im.src = src; IIMG[k] = im; } }
+/* Cell Rescue's own intro scenes (tools/_crvid.js renders them): 0-15 s the bacterial colony and the Phage's mutation,
+   15-23 s the cell city at work. The video follows the cutscene clock, so it can't drift from the music. */
+function introFilm(g, from, l, L) { const v = IIMG["cr-intro"]; if (!v) return false; const want = from + l;
+  if (v.readyState >= 1 && Math.abs(v.currentTime - want) > 0.2) { try { v.currentTime = want; } catch (e) {} }
+  if (v.paused && !window.__hold) { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  if (v.readyState < 2) return false; g.save(); g.imageSmoothingEnabled = false; g.drawImage(v, 0, 0, VIEW_W, VIEW_H); /* full frame: the letterbox bars sit over its edges, like every other shot */ g.restore(); return true; }
+function introFilmStop() { const v = IIMG["cr-intro"]; if (v && !v.paused) v.pause(); }
 const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const eOut = (u) => 1 - Math.pow(1 - clamp(u), 3), eIn = (u) => Math.pow(clamp(u), 2.2), eIO = (u) => ease(clamp(u));
 const lerpK = (t, a, b, from, to, f = eIO) => lerp(from, to, f((t - a) / (b - a)));
@@ -198,8 +207,18 @@ const CINE = {
     const RC = S0("rc"); this.lb = t < RC ? 58 : Math.max(0, 58 * (1 - (t - RC) / 0.25)); const L = this.lb;
     const sh = SEC_LEN.map(([k]) => k).filter((k) => t >= S0(k)).pop(), l = t - S0(sh), d = T(SEC_LEN.find(([k]) => k === sh)[1]);
     // ---- ACT 1: INFECTION ----
-    if (sh === "open") { // the stage the Rangers guard, barely lit
-      this.shot(g, "stage", 0.5, 0.5, lerpK(l, 0, d, 1.0, 1.1, (u) => u), 0, { alpha: 0.22 * clamp(l / 1.5) }); this.motes(g, t, "#7cf7df", 40, 3, 10);
+    if (sh !== "jobs" && sh !== "colony") introFilmStop();
+    if (sh === "open") { // the stage the Rangers guard: the lights come up on all fourteen of them, one after another
+      this.shot(g, "stage", 0.5, 0.5, lerpK(l, 0, d, 1.0, 1.08, (u) => u), 0, { alpha: 0.25 + 0.6 * clamp((l - 0.4) / 2.5) }); this.motes(g, t, "#7cf7df", 40, 3, 10);
+      const team = [...RC_ORDER, "lysosome"], back = team.filter((_, i) => i % 2), front = team.filter((_, i) => i % 2 === 0), z = lerpK(l, 0, d, 1.0, 1.08, (u) => u);
+      [[back, 0.7, 0.21, 0.13], [front, 0.86, 0.27, 0.115]].forEach(([row, fy, hgt, gap], r) => row.forEach((id, i) => {
+        const M = INTRO_META.rollcall[id]; if (!M) return; const sc = (VIEW_H * hgt * z) / 520, x = VIEW_W / 2 + (i - (row.length - 1) / 2) * VIEW_W * gap * z, foot = VIEW_H / 2 + (VIEW_H * fy - VIEW_H / 2) * z;
+        const k = clamp((l - 0.9 - (r ? i * 2 + 1 : i * 2) * 0.17) / 0.35);
+        this.rc(g, id, 3, x, foot, sc, { tint: "#0b0716" }); if (k > 0) this.rc(g, id, 3, x, foot, sc, { alpha: k }); }));
+    } else if (sh === "jobs") { // Cell Rescue's cell city: every Ranger at work
+      if (!introFilm(g, 15, l, L)) this.shot(g, "stage", 0.5, 0.5, 1.05, 0, { alpha: 0.5 });
+    } else if (sh === "colony") { // outside the cell: phages hunting bacteria, and the one that mutated
+      if (!introFilm(g, 0, l * (15 / d), L)) { g.fillStyle = "#08101c"; g.fillRect(0, 0, VIEW_W, VIEW_H); this.motes(g, t, "#9dff6a", 30, 5, 12); }
     } else if (sh === "rise") {
       const cy = l < d * 0.55 ? lerpK(l, 0, d * 0.55, 0.78, 0.3) : lerpK(l, d * 0.55, d, 0.3, 0.2), z = l < d * 0.55 ? lerpK(l, 0, d * 0.55, 1.55, 1.15) : lerpK(l, d * 0.55, d, 1.15, 1.6, eIn);
       this.shot(g, "phage-rise", 0.55, cy, z, lerpK(l, 0, d, -0.04, 0.02)); this.motes(g, t, "#9dff6a", 26, 9, 30);
@@ -279,7 +298,10 @@ const CINE = {
   /* captions (bottom letterbox) and science tags (top): [section, from, to, text, colour]. Times are within the section;
      a negative "to" counts back from the section's end. Each stays up long enough to be read: see readTimes() */
   TEXT: [["open", 0.3, -0.05, "Inside every living cell, an army stands guard."],
-    ["rise", 0.3, 5.0, "A BACTERIOPHAGE: a virus that hunts cells.", "#c6ff9a"], ["rise", 5.1, -0.1, "It can't copy itself. It needs a cell."],
+    ["jobs", 0.3, 3.9, "Every Ranger is an organelle with a job to do."], ["jobs", 4.0, -0.1, "Do the job, and the cell lives.", "#c6ff9a"],
+    ["colony", 0.3, 4.9, "Outside the cell, phages hunt bacteria in the dark."], ["colony", 5.0, 9.6, "Phages are viruses that only infect bacteria."],
+    ["colony", 9.7, -0.1, "But one was born different. A mutation let it grip OUR cells.", "#c6ff9a"],
+    ["rise", 0.3, 5.0, "THE PHAGE: a bacteriophage that hunts cells like ours.", "#c6ff9a"], ["rise", 5.1, -0.1, "It can't copy itself. It needs a cell."],
     ["inject", 0.25, 5.3, "It grips the cell membrane and punches through..."], ["inject", 5.35, -0.1, "...then injects its own DNA.", "#c6ff9a"],
     ["dna1", 0.3, -0.1, "But this virus doesn't attack. Not yet."],
     ["dna2", 0.3, 5.3, "It splices itself into the cell's own DNA."], ["dna2", 5.4, -0.1, "Now it's a PROPHAGE: a sleeper, waiting.", "#c6ff9a"],
