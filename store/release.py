@@ -25,7 +25,7 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-UPDATE = "1.1"
+UPDATE = "1.0.1"
 WHATS_NEW = """Story mode update!
 • Every chapter now opens with a Cell Rescue mission: shooters, top-down missions, boss fights and five brand-new arcade missions (Pore Patrol, Ribosome Rescue, Shipping Rush, Glycolysis Relay and Base-Pair Beat).
 • New mission artwork for all 15 chapters.

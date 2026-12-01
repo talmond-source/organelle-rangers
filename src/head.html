@@ -238,6 +238,7 @@ body.touch #pad{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;a
   body.touch #gameArea{flex:0 0 auto}
   body.touch #pad{position:fixed;inset:0;background:none;border:0;pointer-events:none;align-items:end;padding:0 max(14px,env(safe-area-inset-right,0)) 12px max(14px,env(safe-area-inset-left,0));opacity:.62}
   body.touch #pad>*{pointer-events:auto} #padMid{top:6px}
+  body.touch:not(.fighting) #pad{display:none} /* sideways, the controls float over the picture: only show them in a fight (menus are tapped) */
   body.touch #dpad{width:min(26vw,46vh,170px)} body.touch #btns{width:min(28vw,50vh,180px)}
 }
 body.touch .mbtn{font-size:3.6cqw;padding:1.3cqw 2.4cqw 1.3cqw 2.8cqw} body.touch .mbtn small{font-size:1.9cqw} body.touch .mlist{min-width:46cqw;gap:1.1cqw}
