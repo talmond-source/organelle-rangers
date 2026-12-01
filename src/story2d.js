@@ -3,6 +3,23 @@
    story battles, the Battle 2 megaform question and the slowed, narrated megaform, then the report card.
    Progress is saved on the device (localStorage) after every step, so a class can pick up where it left off.
    Score = questions answered right on the FIRST try (one check-in and one megaform question per chapter). */
+/* Speech text: *words in asterisks* show in italics (inner thoughts). A line too long for one speech box on a phone held
+   upright continues in a second box (tap to go on), split at a sentence break. SM_MAX counts visible characters. */
+const SM_MAX = 118;
+function smRich(text) { const out = []; let it = false; for (const ch of text) { if (ch === "*") { it = !it; continue; } out.push([ch, it]); } return out; }
+function smHtml(rich, n) { let h = "", open = false; for (let k = 0; k < n; k++) { const [ch, it] = rich[k]; if (it !== open) { h += it ? "<i>" : "</i>"; open = it; } h += ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === "&" ? "&amp;" : ch; } return open ? h + "</i>" : h; }
+function smChunks(text) {
+  const vis = (s) => s.replace(/\*/g, "").length; if (vis(text) <= SM_MAX) return [text];
+  const sents = text.split(/(?<=[.!?\u2026]["\u201d\u2019)*]*)\s+(?=[A-Z\u00a1\u00bf"\u201c*(])/); const out = []; let cur = "";
+  // a single sentence that is too long: break after a colon, semicolon or comma if there is one, otherwise between words
+  const pushLong = (s) => { while (vis(s) > SM_MAX) { let cut = -1; for (const m of s.matchAll(/[:;,\u2014]\s/g)) if (vis(s.slice(0, m.index + 1)) <= SM_MAX && m.index > 25) cut = m.index + 1;
+      if (cut < 0) { const sp = s.lastIndexOf(" ", s.length - (vis(s) - SM_MAX)); cut = sp > 0 ? sp : SM_MAX; }
+      out.push(s.slice(0, cut).trim()); s = s.slice(cut).trim(); } return s; };
+  for (const s of sents) { if (!cur) cur = vis(s) > SM_MAX ? pushLong(s) : s; else if (vis(cur + " " + s) <= SM_MAX) cur += " " + s; else { out.push(cur); cur = vis(s) > SM_MAX ? pushLong(s) : s; } }
+  if (cur) out.push(cur);
+  for (let k = 0; k < out.length - 1; k++) if ((out[k].match(/\*/g) || []).length % 2) { out[k] += "*"; out[k + 1] = "*" + out[k + 1]; }
+  return out;
+}
 const SM_KEY = "or3story";
 const SPK = { NUCLEUS: "nucleus", RNA: "rna", RIBOSOME: "ribosome", "ROUGH ER": "rougher", GOLGI: "golgi", MEMBRANE: "membrane", CYTOPLASM: "cytoplasm", MITO: "mito",
   ATP: "atp", SMOOTHER: "smoother", DNA: "dna", MITOSIS: "mitosis", CRISPR: "crispr", LYSOSOME: "lysosome", PHAGE: "phage" };
@@ -121,12 +138,12 @@ const SM = {
       const id = SPK[who], col = BYID[id] ? BYID[id].hex : "#fff", box = this.el("smLine");
       box.hidden = false; box.style.setProperty("--c", col); this.el("smPort").style.backgroundImage = PORTRAITS[id] ? `url(${PORTRAITS[id]})` : "none";
       this.el("smWhoN").textContent = SPK_NAME[who] || who; const tx = this.el("smText"); tx.textContent = "";
-      await this.type(tx, text); if (G !== this.gen) return dead(); await this.tap(); if (G !== this.gen) return dead();
+      for (const part of smChunks(text)) { tx.textContent = ""; await this.type(tx, part); if (G !== this.gen) return dead(); await this.tap(); if (G !== this.gen) return dead(); }
     }
   },
   // types text out; a press finishes it at once
-  type(el, text) { return new Promise((res) => { let i = 0, skip = false; const G = this.gen; this.wait = () => { skip = true; };
-    const step = () => { if (G !== this.gen) return; if (skip) i = text.length; else i += 1; el.textContent = text.slice(0, i); if (i >= text.length) { this.wait = null; res(); return; } setTimeout(step, 22); }; step(); }); },
+  type(el, text) { return new Promise((res) => { let i = 0, skip = false; const G = this.gen, rich = smRich(text); this.wait = () => { skip = true; };
+    const step = () => { if (G !== this.gen) return; if (skip) i = rich.length; else i += 1; el.innerHTML = smHtml(rich, i); if (i >= rich.length) { this.wait = null; res(); return; } setTimeout(step, 22); }; step(); }); },
   tap() { return new Promise((res) => { this.el("smMore").hidden = false; const t0 = performance.now(); this.wait = () => { if (performance.now() - t0 < 250) return; this.wait = null; this.el("smMore").hidden = true; res(); }; }); },
 
   /* ---------- questions (the Cell Rescue bio-scan style) ---------- */

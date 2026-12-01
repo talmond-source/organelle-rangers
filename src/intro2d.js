@@ -9,7 +9,7 @@ const CINE_END = T(SEC.end + 0.25); // the logo slam, on beat 2 of the bar after
 const S0 = (k) => T(SEC[k]); // a section's start, in seconds
 const RC_ORDER = ["nucleus", "mito", "atp", "ribosome", "rougher", "smoother", "golgi", "cytoplasm", "membrane", "dna", "rna", "mitosis", "crispr"];
 const RC_INFO = {
-  nucleus: ["NUCLEUS", "HOLDS THE GENOME"], mito: ["MITOCHONDRIA", "MAKES THE CELL'S ATP"], atp: ["ATP", "CARRIES THE ENERGY"],
+  nucleus: ["NUCLEUS", "HOLDS THE CELL'S DNA"], mito: ["MITOCHONDRIA", "MAKES THE CELL'S ATP"], atp: ["ATP", "CARRIES THE ENERGY"],
   ribosome: ["RIBOSOME", "BUILDS PROTEINS"], rougher: ["ROUGH ER", "FOLDS NEW PROTEINS"], smoother: ["SMOOTH ER", "MAKES LIPIDS · STORES CALCIUM"],
   golgi: ["GOLGI", "SORTS AND SHIPS"], cytoplasm: ["CYTOPLASM", "MOVES THE CARGO"], membrane: ["MEMBRANE", "GUARDS THE BORDER"],
   dna: ["DNA", "THE BLUEPRINT"], rna: ["RNA", "CARRIES THE MESSAGE"], mitosis: ["MITOSIS", "DIVIDES THE CELL"], crispr: ["CRISPR", "CUTS VIRUS DNA"],
@@ -92,7 +92,7 @@ const CINE = {
     g.save(); g.globalAlpha = fade; g.font = "700 25px BC, 'Arial Narrow', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText(s, VIEW_W / 2 + 2, VIEW_H - this.lb / 2 + 2); g.fillStyle = col; g.fillText(s, VIEW_W / 2, VIEW_H - this.lb / 2); g.restore(); },
   // a small "science check" tag in the top letterbox
   tag(g, t, a, b, text) { if (t < a || t > b) return; const k = clamp((t - a) / 0.2) * clamp((b - t) / 0.3), y = this.lb / 2; g.save(); g.globalAlpha = k; g.font = "10px P2, monospace"; g.textBaseline = "middle";
-    const w0 = g.measureText("SCIENCE CHECK").width + 16; g.fillStyle = "#ffd21f"; g.fillRect(24, y - 12, w0, 24); g.fillStyle = "#1a0b2e"; g.fillText("SCIENCE CHECK", 32, y + 1); g.fillStyle = "#ffe98a"; g.fillText(text, 24 + w0 + 12, y + 1); g.restore(); },
+    const w0 = g.measureText("SCIENCE CHECK").width + 16; g.fillStyle = "#ffd21f"; g.fillRect(24, y - 12, w0, 24); g.fillStyle = "#1a0b2e"; g.fillText("SCIENCE CHECK", 32, y + 1); g.fillStyle = "#ffe98a"; const room = VIEW_W - 36 - (24 + w0 + 12), tw = g.measureText(text).width; if (tw > room) g.font = `${Math.floor(10 * room / tw * 10) / 10}px P2, monospace`; g.fillText(text, 24 + w0 + 12, y + 1); g.restore(); },
   // comic speech bubble, typed out, with a tail pointing at (tx, ty)
   bubble(g, t, a, b, lines, x, y, tx, ty, o = {}) { if (t < a || t > b) return; const pop = eOut((t - a) / 0.14), fade = clamp((b - t) / 0.2), size = o.size || 30;
     g.save(); g.globalAlpha = fade; g.font = `${size}px Bangers, Impact, sans-serif`; const n = Math.floor((t - a) * 34), W = Math.max(...lines.map((l) => g.measureText(l).width)) + 44, H = lines.length * size * 1.05 + 26;
@@ -298,17 +298,17 @@ const CINE = {
   /* captions (bottom letterbox) and science tags (top): [section, from, to, text, colour]. Times are within the section;
      a negative "to" counts back from the section's end. Each stays up long enough to be read: see readTimes() */
   TEXT: [["open", 0.3, -0.05, "Inside every living cell, an army stands guard."],
-    ["jobs", 0.3, 3.9, "Every Ranger is an organelle with a job to do."], ["jobs", 4.0, -0.1, "Do the job, and the cell lives.", "#c6ff9a"],
-    ["colony", 0.3, 4.9, "Outside the cell, phages hunt bacteria in the dark."], ["colony", 5.0, 9.6, "Phages are viruses that only infect bacteria."],
-    ["colony", 9.7, -0.1, "But one was born different. A mutation let it grip OUR cells.", "#c6ff9a"],
-    ["rise", 0.3, 5.0, "THE PHAGE: a bacteriophage that hunts cells like ours.", "#c6ff9a"], ["rise", 5.1, -0.1, "It can't copy itself. It needs a cell."],
-    ["inject", 0.25, 5.3, "It grips the cell membrane and punches through..."], ["inject", 5.35, -0.1, "...then injects its own DNA.", "#c6ff9a"],
+    ["jobs", 0.3, 3.9, "Every Ranger is a part of the cell with a job to do."], ["jobs", 4.0, -0.1, "Do the job, and the cell lives. Fail, and it dies.", "#c6ff9a"],
+    ["colony", 0.3, 4.9, "Outside the cell, phages hunt bacteria in the dark."], ["colony", 5.0, 9.6, "Phages are viruses that can only infect bacteria."],
+    ["colony", 9.7, -0.1, "Somehow, one phage's tail fibers could grip OUR eukaryotic cells.", "#c6ff9a"],
+    ["rise", 0.3, 5.0, "THE PHAGE: a bacteriophage that hunts cells like ours.", "#c6ff9a"], ["rise", 5.1, -0.1, "Its fatal flaw, like any virus: it can't copy itself without a host cell."],
+    ["inject", 0.25, 5.3, "It grips the cell membrane and punches through..."], ["inject", 5.35, -0.1, "...then injects its own viral DNA.", "#c6ff9a"],
     ["dna1", 0.3, -0.1, "But this virus doesn't attack. Not yet."],
-    ["dna2", 0.3, 5.3, "It splices itself into the cell's own DNA."], ["dna2", 5.4, -0.1, "Now it's a PROPHAGE: a sleeper, waiting.", "#c6ff9a"],
-    ["dna2", 5.6, -0.1, "THIS IS THE LYSOGENIC CYCLE", null, "tag"],
-    ["visor", 0.3, 3.9, "Until the signal comes."], ["visor", 4.4, -0.1, "And the sleeper wakes up inside a Ranger.", "#c6ff9a"],
-    ["blind", 3.0, -0.1, "LYSOSOMES BUD OFF THE GOLGI APPARATUS", null, "tag"],
-    ["reflect", 0.4, -0.1, "BACTERIA REALLY USE CRISPR TO CUT UP VIRUS DNA", null, "tag"]],
+    ["dna2", 0.3, 5.3, "It writes itself into the cell's own DNA, like a sleeper agent."], ["dna2", 5.4, -0.1, "Now it's a PROPHAGE: a sleeper, waiting within the DNA of its host.", "#c6ff9a"],
+    ["dna2", 5.6, -0.1, "LYSOGENIC CYCLE: STRESS CAN SWITCH THE VIRUS ON", null, "tag"],
+    ["visor", 0.3, 3.9, "Until the signal comes."], ["visor", 4.4, -0.1, "The viral DNA switches on, and wakes up inside a Ranger.", "#c6ff9a"], ["visor", 4.6, -0.1, "THE LYTIC CYCLE BEGINS", null, "tag"],
+    ["blind", 3.0, -0.1, "LYSOSOMES FORM ON & BUD OFF OF THE GOLGI APPARATUS", null, "tag"],
+    ["reflect", 0.4, -0.1, "BACTERIA USE CRISPR TO CUT VIRUS DNA, LIKE A RESTRICTION ENZYME THEY CAN AIM", null, "tag"]],
   post(g, t) {
     if (this.lb <= 0) return;
     for (const [k, a, b, s, c, kind] of this.TEXT) { const s0 = S0(k), e = b < 0 ? S0(k) + T(SEC_LEN.find(([n]) => n === k)[1]) + b : s0 + b; this[kind || "caption"](g, t, s0 + a, e, s, c || undefined); }
