@@ -14,7 +14,11 @@ for v in vers:
         sub = call("GET", f"/appStoreVersions/{v['id']}/appStoreVersionSubmission", ok_codes=(404,))
         print("   submission", (sub.get("data") or {}).get("id"))
     except Exception: pass
-for b in call("GET", f"/builds?filter[app]={APP_ID}&sort=-uploadedDate&limit=4&include=preReleaseVersion")["data"]:
+for b in call("GET", f"/builds?filter[app]={APP_ID}&sort=-uploadedDate&limit=4&include=preReleaseVersion,buildBetaDetail")["data"]:
+    try:
+        bd = call("GET", f"/builds/{b['id']}/buildBetaDetail")["data"]["attributes"]; grp = [g["attributes"].get("name") for g in call("GET", f"/builds/{b['id']}/betaGroups")["data"]]
+        print("   testflight", b["attributes"]["version"], "internal:", bd.get("internalBuildState"), "external:", bd.get("externalBuildState"), "groups:", grp, "encryption:", b["attributes"].get("usesNonExemptEncryption"))
+    except Exception as e: print("   testflight lookup failed", e)
     a = b["attributes"]; print("BUILD", a["version"], a["processingState"], a.get("uploadedDate"), b["relationships"]["preReleaseVersion"]["data"]["id"] if b["relationships"].get("preReleaseVersion", {}).get("data") else "")
 try:
     subs = call("GET", f"/reviewSubmissions?filter[app]={APP_ID}&limit=5")["data"]
