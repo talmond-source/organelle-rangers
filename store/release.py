@@ -57,7 +57,7 @@ if task == "auto":
     print(">> 1.1 submitted for review. It goes live automatically once Apple approves it.")
 
 # ---------- prep: turn the rejected first version into 1.1 with the newest build and the App Review notes (does NOT submit) ----------
-NOTES = """1. Screen recording: attached in the App Review Information attachments (recorded on an iPhone running the latest iOS, starting from launch).
+NOTES = """1. Screen recording: attached in the App Review Information attachments (recorded on an iPhone running the latest iOS, starting at the app's first screen right after launch).
 2. Purpose and audience: Organelle Rangers is a free educational fighting game for high school biology students, made by a high school science teacher for his classes. Each fighter is a part of the cell (nucleus, ribosome, mitochondria and so on). In Story Mode, students play 15 chapters in which a virus hijacks the cell. Mini-games teach each organelle's real job, and students answer cell-biology questions to unlock special moves. It turns a topic students usually just memorize into something they play, and it gives the teacher a shareable report card of first-try answers.
 3. Setup: No account, login or sample files. Open the app, tap to start, and choose Story Mode, Versus, Arcade or Training. Story Mode asks for a first name for the report card, which is stored only on the device. It works with touch controls or a game controller.
 4. External services: None. The app runs fully offline, with all art, music and data built in. There are no accounts, analytics, ads, in-app purchases, payments or AI services.
@@ -103,3 +103,13 @@ if task == "attach":
         if st.get("state") in ("COMPLETE", "FAILED"): break
         time.sleep(6)
     print(">> screen recording attached to App Review Information")
+
+# ---------- resubmit: send the version back to App Review (after prep + attach) ----------
+if task == "resubmit":
+    subs = call("GET", f"/reviewSubmissions?filter[app]={APP_ID}&limit=5")["data"]
+    open_ = [x for x in subs if x["attributes"].get("state") in ("UNRESOLVED_ISSUES", "READY_FOR_REVIEW")]
+    if not open_: print("!! no submission waiting to be resubmitted:", [(x["id"], x["attributes"].get("state")) for x in subs]); sys.exit(1)
+    rs = open_[0]; items = call("GET", f"/reviewSubmissions/{rs['id']}/items")["data"]
+    print("   submission", rs["id"], rs["attributes"].get("state"), "items:", [(i["id"], i["attributes"].get("state")) for i in items])
+    r = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
+    print(">> resubmitted to App Review:", r["data"]["attributes"].get("state"))
