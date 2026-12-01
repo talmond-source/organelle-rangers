@@ -378,7 +378,7 @@ body.smui #pad{display:none!important}
 }
 #smDiff b{color:#7dff7a;font-weight:400} #smDiff.hard b{color:var(--red)}
 #buildTag{position:absolute;right:.8cqw;bottom:.6cqw;z-index:20;font:400 .8cqw var(--px);color:rgba(255,255,255,.35);pointer-events:none}
-#smMission{position:fixed;inset:0;z-index:60;background:#07060c}#smMission iframe{width:100%;height:100%;border:0;display:block}
+#smMission{position:fixed;inset:0;z-index:60;background:#07060c;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}#smMission iframe{width:100%;height:100%;border:0;display:block}
 #smNarr{position:absolute;left:8cqw;right:8cqw;bottom:2.4cqw;z-index:9;padding:1.2cqw 1.8cqw;background:rgba(8,6,16,.92);border:.3cqw solid var(--gold);cursor:pointer;font-family:var(--ui)}
 #smNarr b{font-family:var(--px);font-size:1.1cqw;color:var(--gold);font-weight:400} #smNarrT{margin:.6cqw 0 0;font-size:2.2cqw;font-weight:700;line-height:1.35;color:#fff}
 #smNarrMore{margin-top:.5cqw;font-family:var(--px);font-size:.9cqw;color:var(--mute);animation:blink 1s steps(2) infinite}
