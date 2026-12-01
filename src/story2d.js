@@ -45,7 +45,7 @@ const SM = {
     this.el("smWho").innerHTML = `${smEsc(S.name)}${S.period ? " · " + smEsc(S.period) : ""} <span>SCORE ${this.score().right} / ${this.score().total}</span>`;
     this.el("smChaps").innerHTML = STORY.map((ch, i) => { const st = S.done || i < S.ch ? "done" : i === S.ch ? "now" : "lock";
       const pl = ch.player === "choose" ? "nucleus" : ch.player;
-      return `<div class="smc ${st}" style="--c:${BYID[pl] ? BYID[pl].hex : "#fff"}"><i style="background-image:url(${PORTRAITS[pl]})"></i><b>${ch.finale ? "FINALE" : "CH " + (i + 1)}</b><span>${smEsc(ch.title)}</span>${st === "done" ? "<em>✔</em>" : ""}</div>`; }).join("");
+      return `<div class="smc ${st}" style="--c:${BYID[pl] ? BYID[pl].hex : "#fff"}"><i style="background-image:url(${PORTRAITS[pl]})"></i><b>${ch.finale ? "FINALE" : "CH " + (i + 1)}</b><span>${smEsc(ch.title)}</span>${st === "done" ? "<em>✔</em>" : ""}${S.stars && S.stars[i] ? `<small class="smstars" title="Mission rating">${"★".repeat(S.stars[i])}${"☆".repeat(3 - S.stars[i])}</small>` : ""}</div>`; }).join("");
     const go = this.el("smGo"); go.textContent = S.done ? "REPLAY (STARTS A NEW REPORT CARD)" : S.ch === 0 && S.stage === "open" ? "BEGIN THE STORY" : "CONTINUE: " + (STORY[S.ch].finale ? "FINALE" : "CHAPTER " + (S.ch + 1));
     go.onclick = () => { AUDIO.sfx("confirm"); if (S.done) { S.ch = 0; S.stage = "open"; S.done = false; S.answers = []; S.losses = {}; S.started = new Date().toISOString(); this.store(); } this.run(); };
     this.el("smCard").onclick = () => { AUDIO.sfx("confirm"); this.reportCard(); };
@@ -197,7 +197,7 @@ const SM = {
       const end = (v) => { removeEventListener("message", on); this.missionEnd = null; box.hidden = true; box.replaceChildren(); APP.mode = "story"; this.music(); res(v); };
       const on = (e) => { const d = e.data || {}; if (d.source !== "cell-rescue" || e.source !== f.contentWindow) return;
         if (d.type === "ready") { try { f.focus(); f.contentWindow.focus(); } catch (_) {} }
-        else if (d.type === "done") { (d.answers || []).forEach((a) => this.record({ ch: S.ch, kind: "mission", q: a.question, right: !!a.correct, tries: a.correct ? 0 : 1, solved: true }, {})); end("done"); }
+        else if (d.type === "done") { if (d.stars) { S.stars = S.stars || {}; S.stars[S.ch] = Math.max(S.stars[S.ch] || 0, d.stars); } (d.answers || []).forEach((a) => this.record({ ch: S.ch, kind: "mission", q: a.question, right: !!a.correct, tries: a.correct ? 0 : 1, solved: true }, {})); end("done"); }
         else if (d.type === "quit" || d.type === "error") end("quit"); };
       addEventListener("message", on); this.missionEnd = () => end("quit");
     });
