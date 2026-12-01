@@ -55,3 +55,21 @@ if task == "auto":
     call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": upd["id"]}}}}})
     call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
     print(">> 1.1 submitted for review. It goes live automatically once Apple approves it.")
+
+# ---------- prep: turn the rejected first version into 1.1 with the newest build and the App Review notes (does NOT submit) ----------
+NOTES = """1. Screen recording: attached in the App Review Information attachments (recorded on an iPhone running the latest iOS, starting from launch).
+2. Purpose and audience: Organelle Rangers is a free educational fighting game for high school biology students, made by a high school science teacher for his classes. Each fighter is a part of the cell (nucleus, ribosome, mitochondria and so on). In Story Mode, students play 15 chapters in which a virus hijacks the cell. Mini-games teach each organelle's real job, and students answer cell-biology questions to unlock special moves. It turns a topic students usually just memorize into something they play, and it gives the teacher a shareable report card of first-try answers.
+3. Setup: No account, login or sample files. Open the app, tap to start, and choose Story Mode, Versus, Arcade or Training. Story Mode asks for a first name for the report card, which is stored only on the device. It works with touch controls or a game controller.
+4. External services: None. The app runs fully offline, with all art, music and data built in. There are no accounts, analytics, ads, in-app purchases, payments or AI services.
+5. Regional differences: None. The app works the same in every region (English only).
+6. Regulated industry or third-party material: Not applicable. All artwork, music and code were made for this app; the music uses openly licensed instrument samples."""
+if task == "prep":
+    v = next(x for x in vers if x["attributes"]["appStoreState"] in ("REJECTED", "PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "METADATA_REJECTED"))
+    if v["attributes"]["versionString"] != UPDATE:
+        call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": UPDATE}}}); print(">> version number", v["attributes"]["versionString"], "->", UPDATE)
+    builds = call("GET", f"/builds?filter[app]={APP_ID}&filter[preReleaseVersion.version]={UPDATE}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
+    call("PATCH", f"/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": builds[0]["id"]}}); print(">> attached build", builds[0]["attributes"]["version"])
+    rd = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail", ok_codes=(404,)).get("data")
+    if rd: call("PATCH", f"/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": NOTES}}})
+    else: call("POST", "/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": {"notes": NOTES}, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+    print(">> App Review notes saved. Not submitted: attach the screen recording and resubmit in App Store Connect.")

@@ -4,7 +4,7 @@ name: App Store release
 on:
   workflow_dispatch:
     inputs:
-      task: { description: 'status or auto', default: status }
+      task: { description: 'status, prep or auto', default: status }
 jobs:
   release:
     runs-on: ubuntu-latest
