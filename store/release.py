@@ -26,12 +26,7 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
 UPDATE = "1.0.1"
-WHATS_NEW = """Story mode update!
-• Every chapter now opens with a Cell Rescue mission: shooters, top-down missions, boss fights and five brand-new arcade missions (Pore Patrol, Ribosome Rescue, Shipping Rush, Glycolysis Relay and Base-Pair Beat).
-• New mission artwork for all 15 chapters.
-• Earn 1-3 stars on every mission; your best rating shows on the story map.
-• A new opening for the story: meet the Rangers at work, and see where the Phage came from.
-• Missions fill the screen on iPhone and iPad, with a new USE button."""
+WHATS_NEW = """Bug fix: with your phone held sideways, the fight controls no longer cover the title screen and menus. They now appear only during fights."""
 if task == "auto":
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get("1.0"), by_ver.get(UPDATE)
