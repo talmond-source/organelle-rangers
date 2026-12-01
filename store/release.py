@@ -67,7 +67,10 @@ if task == "prep":
     v = next(x for x in vers if x["attributes"]["appStoreState"] in ("REJECTED", "PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "METADATA_REJECTED"))
     if v["attributes"]["versionString"] != UPDATE:
         call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": UPDATE}}}); print(">> version number", v["attributes"]["versionString"], "->", UPDATE)
-    builds = call("GET", f"/builds?filter[app]={APP_ID}&filter[preReleaseVersion.version]={UPDATE}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
+    r = call("GET", f"/builds?filter[app]={APP_ID}&filter[processingState]=VALID&sort=-uploadedDate&limit=10&include=preReleaseVersion")
+    pv = {x["id"]: x["attributes"]["version"] for x in r.get("included", []) if x["type"] == "preReleaseVersions"}
+    builds = [x for x in r["data"] if pv.get(((x["relationships"].get("preReleaseVersion") or {}).get("data") or {}).get("id")) == UPDATE]
+    print("   1.1 builds:", [x["attributes"]["version"] for x in builds])
     call("PATCH", f"/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": builds[0]["id"]}}); print(">> attached build", builds[0]["attributes"]["version"])
     rd = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail", ok_codes=(404,)).get("data")
     if rd: call("PATCH", f"/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": NOTES}}})
