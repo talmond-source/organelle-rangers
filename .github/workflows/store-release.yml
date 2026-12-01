@@ -1,0 +1,18 @@
+# App Store versions: check status, or (later) submit an update. Actions tab → "App Store release" → Run workflow.
+name: App Store release
+on:
+  workflow_dispatch:
+    inputs:
+      task: { description: 'status', default: status }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: WV22Y9H553
+      ASC_ISSUER_ID: 208d260c-b639-406c-b56c-973a977d5db9
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APP_ID: "6841071102"
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt==2.10.1 cryptography==44.0.2
+      - run: cd store && python3 release.py ${{ github.event.inputs.task }}
