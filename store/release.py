@@ -64,9 +64,10 @@ NOTES = """1. Screen recording: attached in the App Review Information attachmen
 5. Regional differences: None. The app works the same in every region (English only).
 6. Regulated industry or third-party material: Not applicable. All artwork, music and code were made for this app; the music uses openly licensed instrument samples."""
 if task == "prep":
+    UPDATE = "1.0.0"   # the builds carry 1.0.0 (see ios.yml), so the first App Store version stays 1.0
     v = next(x for x in vers if x["attributes"]["appStoreState"] in ("REJECTED", "PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "METADATA_REJECTED"))
-    if v["attributes"]["versionString"] != UPDATE:
-        call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": UPDATE}}}); print(">> version number", v["attributes"]["versionString"], "->", UPDATE)
+    if v["attributes"]["versionString"] != "1.0":
+        call("PATCH", f"/appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": "1.0"}}}); print(">> version number", v["attributes"]["versionString"], "-> 1.0")
     r = call("GET", f"/builds?filter[app]={APP_ID}&filter[processingState]=VALID&sort=-uploadedDate&limit=10&include=preReleaseVersion")
     pv = {x["id"]: x["attributes"]["version"] for x in r.get("included", []) if x["type"] == "preReleaseVersions"}
     builds = [x for x in r["data"] if pv.get(((x["relationships"].get("preReleaseVersion") or {}).get("data") or {}).get("id")) == UPDATE]
