@@ -1,9 +1,11 @@
-# App Store versions: check status, or (later) submit an update. Actions tab → "App Store release" → Run workflow.
+# App Store releases. Every 2 hours it runs "auto": once Apple approves 1.0 it releases it, then submits the 1.1 update
+# (newest 1.1 build) for review. By hand: Actions tab → "App Store release" → Run workflow (status or auto).
 name: App Store release
 on:
+  schedule: [{ cron: "23 */2 * * *" }]
   workflow_dispatch:
     inputs:
-      task: { description: 'status', default: status }
+      task: { description: 'status or auto', default: status }
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -15,4 +17,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install pyjwt==2.10.1 cryptography==44.0.2
-      - run: cd store && python3 release.py ${{ github.event.inputs.task }}
+      - run: cd store && python3 release.py ${{ github.event.inputs.task || 'auto' }}
