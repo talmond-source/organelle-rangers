@@ -70,7 +70,11 @@ if task == "prep":
     r = call("GET", f"/builds?filter[app]={APP_ID}&filter[processingState]=VALID&sort=-uploadedDate&limit=10&include=preReleaseVersion")
     pv = {x["id"]: x["attributes"]["version"] for x in r.get("included", []) if x["type"] == "preReleaseVersions"}
     builds = [x for x in r["data"] if pv.get(((x["relationships"].get("preReleaseVersion") or {}).get("data") or {}).get("id")) == UPDATE]
-    print("   1.1 builds:", [x["attributes"]["version"] for x in builds])
+    print("   1.1 builds:", [x["attributes"]["version"] for x in builds], "| pre-release versions seen:", pv, "| newest:", [(x["attributes"]["version"], (x["relationships"].get("preReleaseVersion") or {}).get("data")) for x in r["data"][:3]])
+    if not builds:
+        for x in r["data"][:3]:
+            try: print("   build", x["attributes"]["version"], "->", call("GET", f"/builds/{x['id']}/preReleaseVersion")["data"]["attributes"]["version"])
+            except Exception as e: print("   lookup failed", e)
     call("PATCH", f"/appStoreVersions/{v['id']}/relationships/build", {"data": {"type": "builds", "id": builds[0]["id"]}}); print(">> attached build", builds[0]["attributes"]["version"])
     rd = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail", ok_codes=(404,)).get("data")
     if rd: call("PATCH", f"/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": NOTES}}})
