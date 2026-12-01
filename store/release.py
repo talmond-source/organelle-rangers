@@ -81,3 +81,25 @@ if task == "prep":
     if rd: call("PATCH", f"/appStoreReviewDetails/{rd['id']}", {"data": {"type": "appStoreReviewDetails", "id": rd["id"], "attributes": {"notes": NOTES}}})
     else: call("POST", "/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": {"notes": NOTES}, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
     print(">> App Review notes saved. Not submitted: attach the screen recording and resubmit in App Store Connect.")
+
+# ---------- attach: upload store/review/demo.mp4 (the screen recording) to the App Review Information attachments ----------
+if task == "attach":
+    import hashlib, os, urllib.request
+    path = os.path.join(os.path.dirname(__file__), "review", "demo.mp4"); data = open(path, "rb").read()
+    v = next(x for x in vers if x["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED", "METADATA_REJECTED"))
+    rd = call("GET", f"/appStoreVersions/{v['id']}/appStoreReviewDetail")["data"]
+    for old in call("GET", f"/appStoreReviewDetails/{rd['id']}/appStoreReviewAttachments")["data"]:
+        print("   existing attachment:", old["attributes"].get("fileName"), old["attributes"].get("assetDeliveryState"))
+    att = call("POST", "/appStoreReviewAttachments", {"data": {"type": "appStoreReviewAttachments", "attributes": {"fileName": "OrganelleRangers-demo.mp4", "fileSize": len(data)},
+           "relationships": {"appStoreReviewDetail": {"data": {"type": "appStoreReviewDetails", "id": rd["id"]}}}}})["data"]
+    for op in att["attributes"]["uploadOperations"]:
+        req = urllib.request.Request(op["url"], method=op["method"], data=data[op["offset"]:op["offset"] + op["length"]], headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+        with urllib.request.urlopen(req) as r: print("   uploaded part", op["offset"], r.status)
+    call("PATCH", f"/appStoreReviewAttachments/{att['id']}", {"data": {"type": "appStoreReviewAttachments", "id": att["id"], "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    import time
+    for _ in range(20):
+        st = call("GET", f"/appStoreReviewAttachments/{att['id']}")["data"]["attributes"].get("assetDeliveryState") or {}
+        print("   delivery:", st.get("state"), st.get("errors") or "")
+        if st.get("state") in ("COMPLETE", "FAILED"): break
+        time.sleep(6)
+    print(">> screen recording attached to App Review Information")
