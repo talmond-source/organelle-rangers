@@ -249,6 +249,30 @@ body.touch #pad{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;a
   body.touch:not(.fighting) #pad{display:none} /* sideways, the controls float over the picture: only show them in a fight (menus are tapped) */
   body.touch #dpad{width:min(26vw,46vh,170px)} body.touch #btns{width:min(28vw,50vh,180px)}
 }
+#padArt{display:contents}
+/* phone held upright: the deck under the screen is the handheld drawing in pad/battle.png; the real buttons sit invisibly on top of the drawn ones */
+@media (orientation:portrait){
+  body.touch #pad{display:block;padding:0;background:#000;border-top:0;container-type:size}
+  body.touch #padArt{display:block;position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(100cqw,calc(100cqh * 1036 / 1518));aspect-ratio:1036/1518;background:url(assets/pad/battle.e00be7f705.webp) center/100% 100% no-repeat}
+  body.touch #padArt #dpad{position:absolute;justify-self:auto;left:4.34%;top:37.15%;width:38.61%;height:26.35%;aspect-ratio:auto;background:none;border-radius:50%}
+  body.touch #padArt #dpad i,body.touch #padArt #dpad b{background:none;border:0;box-shadow:none;border-radius:6px}
+  body.touch #padArt #dpad .u,body.touch #padArt #dpad .d{left:35.3%;width:29.4%;height:29.4%} body.touch #padArt #dpad .u{top:6%} body.touch #padArt #dpad .d{bottom:6%}
+  body.touch #padArt #dpad .l,body.touch #padArt #dpad .r{top:35.3%;height:29.4%;width:29.4%} body.touch #padArt #dpad .l{left:6%} body.touch #padArt #dpad .r{right:6%}
+  body.touch #padArt #dpad i.on{background:rgba(255,255,255,.16);box-shadow:inset 0 4px 10px rgba(0,0,0,.6)}
+  body.touch #padArt #padMid{position:absolute;left:20.46%;top:12.91%;width:59.07%;height:9.22%;transform:none}
+  body.touch #padArt .pill{display:block;width:100%;height:100%;padding:0;border:0;border-radius:6px;background:none;color:transparent;font-size:0}
+  body.touch #padArt .pill.on{background:rgba(0,0,0,.14)}
+  body.touch #padArt #btns{position:absolute;left:0;top:0;width:100%;height:100%;justify-self:auto;aspect-ratio:auto;pointer-events:none}
+  body.touch #padArt .ab{pointer-events:auto;border:0;background:none;box-shadow:none;color:transparent;font-size:0;transform:none;filter:none;animation:none}
+  body.touch #padArt .ab small{display:none}
+  body.touch #padArt .ab.a{left:75.48%;top:42.89%;width:19.40%;height:13.64%;right:auto;bottom:auto} body.touch #padArt .ab.b{left:54.63%;top:50.72%;width:19.59%;height:13.83%;right:auto;bottom:auto} body.touch #padArt .ab.sp{left:51.45%;top:36.76%;width:14.19%;height:10.08%;right:auto;bottom:auto}
+  body.touch #padArt .ab.mega{left:67.66%;top:32.02%;width:25.87%;height:7.71%;right:auto;bottom:auto;border-radius:999px}
+  body.touch #padArt .ab.on,body.touch #padArt .ab.mega.on{transform:none;background:rgba(0,0,0,.24);box-shadow:inset 0 5px 12px rgba(0,0,0,.5)}
+  /* MEGA lights up gold when the meter is full, and sits dimmed until then */
+  body.touch #padArt .ab.mega:not(.ready){background:rgba(26,20,40,.38)}
+  body.touch #padArt .ab.mega.ready{background:rgba(255,210,31,.16);animation:padMega .6s ease-in-out infinite alternate}
+  @keyframes padMega{from{box-shadow:0 0 6px 2px rgba(255,210,31,.55)}to{box-shadow:0 0 20px 7px #ffd21f}}
+}
 body.touch .mbtn{font-size:3.6cqw;padding:1.3cqw 2.4cqw 1.3cqw 2.8cqw} body.touch .mbtn small{font-size:1.9cqw} body.touch .mlist{min-width:46cqw;gap:1.1cqw}
 body.touch #selHint,body.touch .hintline{font-size:1.5cqw}
 @media (prefers-reduced-motion: reduce){ .bn-lines{animation:none} }
@@ -474,7 +498,7 @@ body.smui #pad{display:none!important}
       </div>
       <!-- pause -->
       <div class="menu res" id="pause" hidden><div class="card"><h2>PAUSED</h2><div class="mlist" id="pauseList" style="margin:0 auto"><button class="mbtn" data-p="resume">RESUME</button><button class="mbtn" data-p="dummy">TRAINING DUMMY: <small id="dumMode"></small></button><button class="mbtn" data-p="moves">MOVE LIST</button><button class="mbtn" data-p="select">CHARACTER SELECT</button><button class="mbtn" data-p="menu">MAIN MENU</button></div></div></div>
-      <div id="buildTag">v25</div>
+      <div id="buildTag">v26</div>
       <!-- story mode ("Hijacked"): story2d.js -->
       <div id="story" hidden>
         <button id="smQuit" hidden>☰ SAVE &amp; STORY MAP <small>ESC</small></button>
@@ -505,7 +529,7 @@ body.smui #pad{display:none!important}
       <div id="scan"></div>
     </div>
   </main>
-  <div id="pad" hidden>
+  <div id="pad" hidden><div id="padArt">
     <div id="dpad"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div>
     <div id="padMid"><button class="pill" data-k="Escape">PAUSE</button></div>
     <div id="btns">
@@ -514,7 +538,7 @@ body.smui #pad{display:none!important}
       <button class="ab b" data-k="KeyX">B<small>KICK</small></button>
       <button class="ab a" data-k="KeyZ">A<small>PUNCH</small></button>
     </div>
-  </div>
+  </div></div>
   <div id="movesOv" hidden><div class="movesbox"><div id="movesIn"></div><button id="movesBack">BACK</button></div></div>
 </div>
 <script>

@@ -24,6 +24,9 @@ fonts = "\n".join([face('P2', 'press-start-2p-latin-400-normal.woff2'), face('Ba
 head = open('head.html').read().replace('/*FONTS*/', fonts)
 PWA = '<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">\n<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n<script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>'
 head = head.replace('<!--PWA-->', '' if LOCAL else PWA)
+# Portrait touch controller art (pad/battle.png for fights and menus; pad/mission.png is embedded in mission/index.html by tools/pad_mission.py)
+pad_battle = put('pad', 'battle', webp(Image.open('pad/battle.png').convert('RGB'), quality=90, method=6), 'webp')
+head = head.replace('%PAD_BATTLE%', pad_battle)
 # sprite atlases (built by tools/prep_sprites.py) and the Cell Rescue district paintings
 sprites = {}
 for f in sorted(os.listdir('sprites')):
