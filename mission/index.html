@@ -4670,6 +4670,7 @@ const EMBED = (() => { try { const q = new URLSearchParams(location.search), id 
   return { id, zone: Math.max(0, Math.min(3, +q.get('zone') || 0)), name: q.get('name') || 'Ranger', lines, sent: false }; } catch (e) { return null; } })();
 if (EMBED) {
   document.documentElement.classList.add('embedded');
+  try { const pa = parent.AUDIO; if (pa && pa.ctx) { audioContext = pa.ctx; if (!pa.on) muted = true; } } catch (e) {} // share Organelle Rangers' audio: a second audio context made iOS stutter and drop the music
   const post = (msg) => { try { parent.postMessage(Object.assign({ source: 'cell-rescue' }, msg), '*'); } catch (e) {} };
   const send = (type, stars) => { if (EMBED.sent) return; EMBED.sent = true; mode = 'complete'; keys.clear(); taps.clear();
     post(type === 'done' ? { type, answers: run.answers, score: run.score, seconds: Math.round(run.seconds), ranger: ranger.id, stars } : { type }); };

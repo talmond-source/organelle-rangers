@@ -1,7 +1,7 @@
 /* ================= Audio: synthesized arcade SFX + driving music loop (no files needed) ================= */
 const AUDIO = {
   ctx: null, on: true, music: null, vol: 0.55,
-  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = this.vol; this.master.connect(this.ctx.destination); this.noiseBuf = this.makeNoise(); } catch (e) { this.ctx = null; } this.loadTrack(); },
+  init() { if (this.ctx) return; try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.master = this.ctx.createGain(); this.master.gain.value = this.vol; this.master.connect(this.ctx.destination); this.noiseBuf = this.makeNoise(); } catch (e) { this.ctx = null; } this.loadTrack(); this.keepAlive(); },
   // called from every tap/click handler that can start sound: lets iOS play the streamed version later without a tap
   prime() { if (this.ctx && typeof MUSIC_SRC !== "undefined") this.trackEl(); },
   /* ---- the game's music: one recorded track (Phage Fire) under menus, fights, the story and missions ----
@@ -28,14 +28,14 @@ const AUDIO = {
   // the <audio> element: made inside the first tap (iOS only lets a page start media after a tap), then reused
   trackEl() {
     if (this.el || typeof MUSIC_SRC === "undefined") return this.el; const a = new Audio(); a.src = MUSIC_SRC; a.preload = "auto"; a.setAttribute("playsinline", "");
-    a.addEventListener("timeupdate", () => { if (a.currentTime >= this.LOOP[1]) a.currentTime = this.LOOP[0] + (a.currentTime - this.LOOP[1]); });
+    a.addEventListener("timeupdate", () => { const end = Math.min(this.LOOP[1], (a.duration || 1e9) - 0.4); if (a.currentTime >= end) a.currentTime = this.LOOP[0] + Math.max(0, a.currentTime - end); });
     a.addEventListener("ended", () => { a.currentTime = this.LOOP[0]; a.play().catch(() => {}); });
     a.addEventListener("error", () => { this.trackErr += (this.trackErr ? " / " : "") + "stream error " + (a.error ? a.error.code : "?"); if (this.trackState === "element") this.trackState = "failed"; });
     try { this.elNode = this.ctx.createMediaElementSource(a); } catch (e) { this.elNode = null; }
     a.muted = true; const p = a.play(); if (p && p.then) p.then(() => { if (!this.music || this.music.el !== a) a.pause(); a.muted = false; }).catch(() => { a.muted = false; }); else a.muted = false;
     return (this.el = a);
   },
-  playTrack(kind) {
+  playTrack(kind, at) {
     const c = this.ctx, g = c.createGain(); g.gain.value = 0.0001; g.connect(this.master);
     if (this.trackState === "element") {
       const a = this.trackEl(); if (!a) return; if (this.elNode) { try { this.elNode.disconnect(); } catch (_) {} this.elNode.connect(g); }
@@ -44,7 +44,8 @@ const AUDIO = {
       this.music = { kind: "track", el: a, g, id: 0 }; this.trackLevel(kind, 0.25); return;
     }
     const s = c.createBufferSource(); s.buffer = this.trackBuf; s.loop = true; [s.loopStart, s.loopEnd] = this.LOOP;
-    s.connect(g); s.start(c.currentTime + 0.05, kind === "fight" ? this.LOOP[0] : 0);
+    s.connect(g); s.start(c.currentTime + 0.05, at ?? (kind === "fight" ? this.LOOP[0] : 0));
+    s.onended = () => { if (this.music && this.music.src === s) { this.music.dead = true; this.wake(); } }; // stopped by the phone, not by us
     this.music = { kind: "track", src: s, g, id: 0 }; this.trackLevel(kind, 0.25);
   },
   musicStatus() {
@@ -55,6 +56,25 @@ const AUDIO = {
     return "MUSIC FAILED: " + (this.trackErr || "unknown");
   },
   trackLevel(kind, ramp = 0.8) { const m = this.music; if (!m || m.kind !== "track") return; m.mode = kind; m.g.gain.setTargetAtTime(this.LEVEL[kind] ?? this.LEVEL.menu, this.ctx.currentTime, ramp / 3); },
+  /* ---- keeping the music alive on phones ----
+     iOS pauses (or "interrupts") audio when the app goes to the background, the screen locks, or a call or alarm
+     comes in, and it does not start it again by itself. So: pause cleanly when hidden, and whenever the game is
+     visible again (and once a second as a safety net, and on every tap) put the music back where it should be. */
+  keepAlive() {
+    if (this.alive || !this.ctx) return; this.alive = true;
+    const vis = () => (document.hidden ? this.sleep() : this.wake());
+    document.addEventListener("visibilitychange", vis); addEventListener("pageshow", () => this.wake()); addEventListener("pagehide", () => this.sleep()); addEventListener("focus", () => this.wake());
+    try { this.ctx.addEventListener("statechange", () => { if (!document.hidden && this.ctx.state !== "running") setTimeout(() => this.wake(), 300); }); } catch (_) {}
+    setInterval(() => this.wake(), 1000);
+  },
+  sleep() { const c = this.ctx; if (!c) return; this.asleep = true; const m = this.music; if (m && m.el) m.el.pause(); if (c.state === "running") c.suspend().catch(() => {}); },
+  wake() {
+    const c = this.ctx; if (!c || document.hidden) return; this.asleep = false;
+    if (c.state !== "running" && c.state !== "closed") c.resume().catch(() => {});
+    const m = this.music; if (!this.on || !m || m.kind !== "track") return;
+    if (m.el) { const a = m.el; if (a.ended || a.currentTime >= this.LOOP[1]) { try { a.currentTime = this.LOOP[0]; } catch (_) {} } if (a.paused) a.play().catch(() => {}); }
+    else if (m.dead) { const mode = m.mode || "menu"; try { m.g.disconnect(); } catch (_) {} this.music = null; this.playTrack(mode, this.LOOP[0]); }
+  },
   makeNoise() { const b = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.6, this.ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; },
   tone(f, d, type = "square", v = 0.2, when = 0, slide) { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + when; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(this.master); o.start(t); o.stop(t + d + 0.02); },
   noise(d, v = 0.3, f = 1200, q = 1, when = 0, type = "bandpass") { const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + when; const s = c.createBufferSource(); s.buffer = this.noiseBuf; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(fl).connect(g).connect(this.master); s.start(t); s.stop(t + d + 0.02); },

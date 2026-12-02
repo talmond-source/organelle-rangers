@@ -123,7 +123,7 @@ const APP = {
     this.buildGrid(); this.bindMenus(); this.afterLoad();
     let last = performance.now(), acc = 0;
     const loop = (now) => { const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now; if (this.mode !== this.padMode) { this.padMode = this.mode; document.body.classList.toggle("fighting", this.mode === "fight"); } this.frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-    const unlock = () => { AUDIO.init(); AUDIO.prime(); AUDIO.on = SET.sound; if (AUDIO.ctx && AUDIO.ctx.state === "suspended") AUDIO.ctx.resume(); if (!AUDIO.music && SET.sound && !["gate", "intro"].includes(this.mode)) AUDIO.startMusic(this.mode === "fight" ? "fight" : "menu"); };
+    const unlock = () => { AUDIO.init(); AUDIO.prime(); AUDIO.on = SET.sound; if (AUDIO.ctx) AUDIO.wake(); if (!AUDIO.music && SET.sound && !["gate", "intro"].includes(this.mode)) AUDIO.startMusic(this.mode === "fight" ? "fight" : "menu"); };
     addEventListener("keydown", unlock); addEventListener("pointerdown", unlock); addEventListener("touchend", unlock); addEventListener("click", unlock); // iPhones only unlock audio on touchend/click
     addEventListener("keydown", (e) => this.key(e));
   },
