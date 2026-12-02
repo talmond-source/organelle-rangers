@@ -34,7 +34,8 @@ WHATS_NEW = """• Snappier missions: DNA, Mitochondria and Cytoplasm are now on
 • DNA mission: big tappable base buttons, and no pop-up hint covering the strand you're reading.
 • New handheld-style controls when your phone is upright.
 • Phone held sideways: the fight controls stay off the menus, and the main menu fits on screen.
-• Music keeps playing after you switch apps."""
+• Music keeps playing after you switch apps.
+• Redrawn story art: the Rangers match their designs, and the RNA mission shows mRNA as a single strand."""
 if task == "auto":
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get("1.0"), by_ver.get(UPDATE)
