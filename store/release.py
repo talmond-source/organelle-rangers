@@ -30,9 +30,11 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
 UPDATE = "1.0.1"
-WHATS_NEW = """Bug fixes for phones held sideways:
-• The fight controls no longer cover the title screen and menus. They now appear only during fights.
-• The main menu fits on screen, so Settings is no longer cut off."""
+WHATS_NEW = """• Snappier missions: DNA, Mitochondria and Cytoplasm are now one wave each, and the Lysosome moves faster.
+• DNA mission: big tappable base buttons, and no pop-up hint covering the strand you're reading.
+• New handheld-style controls when your phone is upright.
+• Phone held sideways: the fight controls stay off the menus, and the main menu fits on screen.
+• Music keeps playing after you switch apps."""
 if task == "auto":
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get("1.0"), by_ver.get(UPDATE)
