@@ -2677,14 +2677,14 @@ function tdFloats(s) { for (const f of s.fx) if (f.kind === 'float') { const k =
 const LYSO_STAGES = [
  { target: 30, rivals: 0, debris: 22, big: 2, mid: 5, guide: ['THE CLEANUP CREW', 'You are a lysosome. Roll over debris to engulf and digest it.', 'Small pieces first: you can only swallow things smaller than you.'] },
  { target: 38, rivals: 2, debris: 24, big: 3, mid: 6, guide: ['OTHER LYSOSOMES', 'Other lysosomes are cleaning up too, and lysosomes can fuse.', 'Bigger than you (red ring)? Stay away. Smaller (green)? You absorb it.'] },
- { target: 46, rivals: 3, debris: 26, big: 5, mid: 7, guide: ['THE BIG CLEANUP', 'Whole dead bacteria are lying around. Grow big enough to digest them.', 'Z gives a quick burst of speed.'] }];
+ { target: 46, rivals: 3, debris: 26, big: 5, mid: 7, guide: ['THE BIG CLEANUP', 'Whole dead bacteria are lying around. Grow big enough to digest them.', 'The bigger you get, the slower you move, so plan your route.'] }];
 const DEBRIS = [
  [{ key: 'oldProtein', name: 'worn-out protein', made: 'amino acids' }, { key: 'oldDNA', name: 'broken DNA', made: 'nucleotides' }, { key: 'oldMembrane', name: 'old membrane', made: 'fatty acids' }],
  [{ key: 'mito', name: 'worn-out mitochondrion', made: 'recycled parts' }],
  [{ key: 'bacterium', name: 'dead bacterium', made: 'building blocks' }]];
 SHOOTERS.lysosome = {
  noBreach: true,
- controls: 'Top-down mode! Move with the arrow keys (or hold a finger on the screen). Z gives a burst of speed.',
+ controls: 'Top-down mode! Move with the arrow keys (or hold a finger on the screen).',
  line: 'Cell death everywhere! Pieces of dead bacteria and worn-out parts litter the cell. You are a lysosome: engulf debris to digest it and grow. Other lysosomes are hungry too, and a bigger one can fuse with you and take half your load.',
  stageIntro(s) { s.phase = 'card'; },
  begin(s) { s.phase = 'fight'; this.setup(s); },
@@ -2703,10 +2703,10 @@ SHOOTERS.lysosome = {
  makeRival(s, i) { const side = i % 4; return { x: [30, W - 30, 320, 320][side], y: [190, 190, 50, H - 30][side], r: 13 + i * 3 + s.stage * 2, tx: 320, ty: 190, t: 0, seed: i, gone: 0 }; },
  control(s, dt) {
   const p = s.p, [mx, my] = tdInput(s, p.r * .6); p.cool = Math.max(0, p.cool - dt); p.dash = Math.max(0, p.dash - dt); p.hurt = Math.max(0, p.hurt - dt);
-  const sp = (190 - p.r * 1.6) * (p.dash > 0 ? 2.2 : 1);
+  const sp = (190 - p.r * 1.6) * 1.5;   // 50% faster than before, with no speed burst
   p.x = clamp(p.x + mx * sp * dt, p.r, W - p.r); p.y = clamp(p.y + my * sp * dt, 34 + p.r, H - 6 - p.r); if (mx) p.face = mx > 0 ? 1 : -1; if (mx || my) p.walk += dt * 9;
  },
- press(s) { const p = s.p; if (s.phase !== 'fight' || p.cool > 0) return; p.dash = .28; p.cool = 1.2; tone(380, .08, 'triangle'); burst(p.x, p.y, '#ff9ab8', 8); },
+ press() {},   // no speed burst any more: the lysosome is just faster
  grow(p, r) { p.r = Math.sqrt(p.r * p.r + r * r * .55); },
  update(s, dt) {
   if (s.phase !== 'fight') return; const p = s.p, st = LYSO_STAGES[s.stage];
@@ -4708,7 +4708,7 @@ if (EMBED) {
   goHome = function () { report('quit'); };
   // landscape phones: hide the on-screen controls while a text box or panel is up, and let a tap anywhere on the text box continue
   const watchTalk = () => { const sp = $('speech'), ov = $('overlay'); if (!sp || !ov || typeof MutationObserver === 'undefined') return;
-    const sync = () => { document.body.classList.toggle('talking', !sp.hidden || !ov.hidden); document.body.classList.toggle('bases', !!(world && world.shooter && world.shooter.def === ARCADE['dna:0'])); document.body.classList.toggle('wheel', !!(world && world.shooter && (world.shooter.phase === 'build' || [SHOOTERS.ribosome, SHOOTERS.mitosis, SHOOTERS.mito, SHOOTERS.smoother, ARCADE['dna:0']].includes(world.shooter.def)))); };   // missions played by touching the screen (first-person shooters, the mtDNA ring, detox spray, the base-pair diamond): no D-pad or buttons over the picture
+    const sync = () => { document.body.classList.toggle('talking', !sp.hidden || !ov.hidden); document.body.classList.toggle('bases', !!(world && world.shooter && world.shooter.def === ARCADE['dna:0'])); document.body.classList.toggle('wheel', !!(world && world.shooter && (world.shooter.phase === 'build' || [SHOOTERS.ribosome, SHOOTERS.mitosis, SHOOTERS.mito, SHOOTERS.smoother, SHOOTERS.lysosome, ARCADE['dna:0']].includes(world.shooter.def)))); };   // missions played by touching the screen (first-person shooters, the mtDNA ring, detox spray, the base-pair diamond): no D-pad or buttons over the picture
     new MutationObserver(sync).observe(sp, { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(sync).observe(ov, { attributes: true, attributeFilter: ['hidden'] }); setInterval(sync, 150); sync();
     sp.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; e.preventDefault(); nextLine(); }); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', watchTalk); else watchTalk();
