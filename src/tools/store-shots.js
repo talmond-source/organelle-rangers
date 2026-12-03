@@ -24,6 +24,13 @@ const only = process.argv[3];
         for (let i = 0; i < 300; i++) { if (sw) g.f.forEach((f) => { f.buff.sword = 420; }); g.step(); g.render(1 / 60); } }, [a, o, sw]);
       for (let k = 0; k < 10; k++) { await p.evaluate(() => { const g = window.__g; for (let i = 0; i < 17; i++) { if (window.__sw) g.f.forEach((f) => { f.buff.sword = 420; }); g.step(); g.render(1 / 60); } APP.drawFight(1 / 60); HUD.update(g); document.getElementById('announce').innerHTML = ''; });
         await shot(`fight-${a}-${k}`); } }
+    // DNA's Helix Drill landing on Mitosis (scripted: special + down, captured through the hit)
+    if (want('drill')) { await p.evaluate(() => { window.__hold = true; APP.gameMode = 'training'; APP.picks = ['dna', 'mitosis']; APP.tower = null; APP.startFight('training'); const g = APP.game; g.skipIntro = true;
+        for (let i = 0; i < 30; i++) g.step(); g.phase = 'fight'; const [a, o] = g.f; a.x = -0.9; o.x = 0.5; a.face = 1; o.face = -1; a.set('idle'); o.set('idle'); a.hp -= 18; o.hp -= 30; a.meter = 70; o.meter = 45;
+        let n = 0; a.ctrl = { read() { const c = n === 0 ? { special: true, down: true } : {}; this.cur = c; this.pressed = n === 0 ? { special: true } : {}; n++; return c; } };
+        o.ctrl = { read() { this.cur = {}; this.pressed = {}; return {}; } }; window.__g = g; });
+      for (let k = 0; k < 22; k++) { await p.evaluate(() => { const g = window.__g; g.step(); g.render(1 / 60); APP.drawFight(1 / 60); HUD.update(g); document.getElementById('announce').innerHTML = ''; });
+        if (k >= 9 && k % 2) await shot(`drill-${k}`); } }
     // Megaforms (Domain Expansions) mid-scene: frame counts picked from a contact sheet
     if (want('mega')) for (const [att, opp, ts] of (process.env.MEGA ? JSON.parse(process.env.MEGA) : [['mito', 'golgi', [320]], ['ribosome', 'mito', [150, 200]], ['rna', 'ribosome', [330]]])) {
       await p.evaluate(([att, opp]) => { window.__hold = true; APP.gameMode = 'training'; APP.picks = [att, opp]; APP.tower = null; APP.startFight('training'); const g = APP.game; g.skipIntro = true;
