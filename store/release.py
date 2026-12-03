@@ -29,36 +29,33 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-UPDATE = "1.0.1"
-WHATS_NEW = """• Snappier missions: DNA, Mitochondria and Cytoplasm are now one wave each, and the Lysosome moves faster.
-• DNA mission: big tappable base buttons, and no pop-up hint covering the strand you're reading.
-• New handheld-style controls when your phone is upright.
-• Phone held sideways: the fight controls stay off the menus, and the main menu fits on screen.
-• Music keeps playing after you switch apps.
-• Redrawn story art: the Rangers match their designs, and the RNA mission shows mRNA as a single strand."""
+PREV, UPDATE = "1.0.1", "1.0.2"   # the version on the store now, and the update to send
+WHATS_NEW = """• RNA Ranger's mRNA Malice: he now draws a real mRNA sword, with its own sword moves for all 7 seconds.
+• CRISPR Ranger: new special, Cas9 Slasher (back + special). A giant pair of molecular scissors replaces the old Repair Choice heal.
+• Story: CRISPR's Prime Editing exosuit is now a full mech with giant scissor hands."""
 if task == "auto":
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
-    first, upd = by_ver.get("1.0"), by_ver.get(UPDATE)
+    first, upd = by_ver.get(PREV), by_ver.get(UPDATE)
     s1 = first["attributes"]["appStoreState"] if first else None
-    print("1.0 is", s1, "| 1.1 is", upd["attributes"]["appStoreState"] if upd else None)
+    print(PREV, "is", s1, "|", UPDATE, "is", upd["attributes"]["appStoreState"] if upd else None)
     if s1 == "PENDING_DEVELOPER_RELEASE":
         call("POST", "/appStoreVersionReleaseRequests", {"data": {"type": "appStoreVersionReleaseRequests", "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": first["id"]}}}}})
-        print(">> 1.0 was approved: released it to the App Store. 1.1 goes in on the next run, once 1.0 is live."); sys.exit(0)
-    if s1 != "READY_FOR_SALE": print(">> waiting: 1.0 has to be approved and live before 1.1 can be submitted."); sys.exit(0)
+        print(">>", PREV, "was approved: released it to the App Store.", UPDATE, "goes in on the next run, once it is live."); sys.exit(0)
+    if s1 != "READY_FOR_SALE": print(">> waiting:", PREV, "has to be live before", UPDATE, "can be submitted."); sys.exit(0)
     if upd and upd["attributes"]["appStoreState"] not in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"):
-        print(">> 1.1 is already", upd["attributes"]["appStoreState"]); sys.exit(0)
+        print(">>", UPDATE, "is already", upd["attributes"]["appStoreState"]); sys.exit(0)
     if not upd:
         upd = call("POST", "/appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": UPDATE, "releaseType": "AFTER_APPROVAL"},
               "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})["data"]; print(">> created version", UPDATE)
     builds = call("GET", f"/builds?filter[app]={APP_ID}&filter[preReleaseVersion.version]={UPDATE}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
-    if not builds: print("!! no processed 1.1 build yet"); sys.exit(1)
+    if not builds: print("!! no processed", UPDATE, "build yet"); sys.exit(1)
     call("PATCH", f"/appStoreVersions/{upd['id']}/relationships/build", {"data": {"type": "builds", "id": builds[0]["id"]}}); print(">> attached build", builds[0]["attributes"]["version"])
     for loc in call("GET", f"/appStoreVersions/{upd['id']}/appStoreVersionLocalizations")["data"]:
         call("PATCH", f"/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": WHATS_NEW}}}); print(">> What's New set for", loc["attributes"]["locale"])
     rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})["data"]
     call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": upd["id"]}}}}})
     call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
-    print(">> 1.1 submitted for review. It goes live automatically once Apple approves it.")
+    print(">>", UPDATE, "submitted for review. It goes live automatically once Apple approves it.")
 
 # ---------- prep: turn the rejected first version into 1.1 with the newest build and the App Review notes (does NOT submit) ----------
 NOTES = """1. Screen recording: attached in the App Review Information attachments (recorded on an iPhone running the latest iOS, starting at the app's first screen right after launch).
