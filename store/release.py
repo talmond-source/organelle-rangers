@@ -1,6 +1,6 @@
 """App Store releases.  python3 release.py status
 Prints the app's App Store versions (and their review state) and its latest builds."""
-import sys
+import sys, json
 from asc import call, APP_ID
 task = sys.argv[1] if len(sys.argv) > 1 else "status"
 vers = call("GET", f"/apps/{APP_ID}/appStoreVersions?limit=10")["data"]
@@ -117,3 +117,26 @@ if task == "resubmit":
     print("   submission", rs["id"], rs["attributes"].get("state"), "items:", [(i["id"], i["attributes"].get("state")) for i in items])
     r = call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
     print(">> resubmitted to App Review:", r["data"]["attributes"].get("state"))
+
+# ---------- where: is the app actually out there? (App Store link, countries, price, age rating) ----------
+if task == "where":
+    app = call("GET", f"/apps/{APP_ID}")["data"]["attributes"]
+    print("APP", app.get("name"), "| bundle", app.get("bundleId"), "| link https://apps.apple.com/app/id" + APP_ID)
+    for path in (f"/apps/{APP_ID}/appAvailabilityV2", ):
+        try:
+            av = call("GET", path, ok_codes=(404,))
+            if "data" in av:
+                print("AVAILABILITY", json.dumps(av["data"].get("attributes")))
+                ta = call("GET", f"/appAvailabilities/{av['data']['id']}/territoryAvailabilities?limit=200&fields[territoryAvailabilities]=available,contentStatuses,releaseDate&include=territory")
+                rows = ta["data"]; on = [r for r in rows if r["attributes"].get("available")]
+                usa = [r for r in rows if r["relationships"]["territory"]["data"]["id"] == "USA"]
+                print("TERRITORIES", len(rows), "available in", len(on), "| USA:", json.dumps(usa[0]["attributes"]) if usa else "not listed")
+                from collections import Counter; print("STATUSES", Counter(s for r in rows for s in (r["attributes"].get("contentStatuses") or [])).most_common(8))
+            else: print("AVAILABILITY none set:", av.get("error", "")[:300])
+        except Exception as e: print("availability lookup failed", e)
+    try:
+        ps = call("GET", f"/apps/{APP_ID}/appPriceSchedule?include=manualPrices,baseTerritory", ok_codes=(404,))
+        print("PRICE", json.dumps(ps.get("data", {}).get("relationships", {}).get("baseTerritory", {}).get("data")), [i["type"] + ":" + i["id"][:60] for i in ps.get("included", [])][:4], ps.get("error", "")[:200])
+    except Exception as e: print("price lookup failed", e)
+    for v in vers:
+        a = v["attributes"]; print("VERSION", a["versionString"], a.get("appStoreState"), "| earliestReleaseDate", a.get("earliestReleaseDate"), "| created", a.get("createdDate"))
