@@ -4,7 +4,7 @@ name: App Store release
 on:
   workflow_dispatch:
     inputs:
-      task: { description: 'status, prep, attach, resubmit or auto', default: status }
+      task: { description: 'status, draft, auto, prep, attach or resubmit', default: status }
 jobs:
   release:
     runs-on: ubuntu-latest

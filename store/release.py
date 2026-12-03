@@ -32,8 +32,10 @@ except Exception as e: print("reviewSubmissions:", e)
 PREV, UPDATE = "1.0.1", "1.0.2"   # the version on the store now, and the update to send
 WHATS_NEW = """• RNA Ranger's mRNA Malice: he now draws a real mRNA sword, with its own sword moves for all 7 seconds.
 • CRISPR Ranger: new special, Cas9 Slasher (back + special). A giant pair of molecular scissors replaces the old Repair Choice heal.
-• Story: CRISPR's Prime Editing exosuit is now a full mech with giant scissor hands."""
-if task == "auto":
+• Story: CRISPR's Prime Editing exosuit is now a full mech with giant scissor hands.
+• Snappier missions: the Nucleus, Rough ER, Golgi, RNA and Membrane missions are now one longer round each.
+• The Nucleus mission is redrawn with real molecules: single-stranded mRNA, the DNA double helix and true nuclear pores."""
+if task in ("auto", "draft"):   # draft: everything but the submission (so the screenshots can be uploaded first)
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get(PREV), by_ver.get(UPDATE)
     s1 = first["attributes"]["appStoreState"] if first else None
@@ -52,6 +54,7 @@ if task == "auto":
     call("PATCH", f"/appStoreVersions/{upd['id']}/relationships/build", {"data": {"type": "builds", "id": builds[0]["id"]}}); print(">> attached build", builds[0]["attributes"]["version"])
     for loc in call("GET", f"/appStoreVersions/{upd['id']}/appStoreVersionLocalizations")["data"]:
         call("PATCH", f"/appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": {"whatsNew": WHATS_NEW}}}); print(">> What's New set for", loc["attributes"]["locale"])
+    if task == "draft": print(">>", UPDATE, "is ready in App Store Connect but NOT submitted (task draft)."); sys.exit(0)
     rs = call("POST", "/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})["data"]
     call("POST", "/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rs["id"]}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": upd["id"]}}}}})
     call("PATCH", f"/reviewSubmissions/{rs['id']}", {"data": {"type": "reviewSubmissions", "id": rs["id"], "attributes": {"submitted": True}}})
