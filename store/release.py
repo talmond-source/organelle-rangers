@@ -138,5 +138,21 @@ if task == "where":
         ps = call("GET", f"/apps/{APP_ID}/appPriceSchedule?include=manualPrices,baseTerritory", ok_codes=(404,))
         print("PRICE", json.dumps(ps.get("data", {}).get("relationships", {}).get("baseTerritory", {}).get("data")), [i["type"] + ":" + i["id"][:60] for i in ps.get("included", [])][:4], ps.get("error", "")[:200])
     except Exception as e: print("price lookup failed", e)
+    try:
+        t = call("GET", f"/apps/{APP_ID}/availableTerritories?limit=200", ok_codes=(404, 410))
+        print("AVAILABLE TERRITORIES (v1)", len(t.get("data", [])), [x["id"] for x in t.get("data", [])][:12], t.get("error", "")[:200])
+    except Exception as e: print("v1 territories failed", e)
+    import urllib.request
+    for c in ("us", "gb", "ca"):
+        try:
+            r = json.loads(urllib.request.urlopen(f"https://itunes.apple.com/lookup?id={APP_ID}&country={c}&_={__import__('time').time()}").read())
+            x = (r.get("results") or [{}])[0]
+            print("PUBLIC STORE", c, "results:", r.get("resultCount"), x.get("trackName"), x.get("version"), x.get("price"), x.get("currentVersionReleaseDate"), x.get("trackViewUrl"))
+        except Exception as e: print("PUBLIC STORE", c, "lookup failed", e)
+    for q in ("organelle+rangers", "organelle"):
+        try:
+            r = json.loads(urllib.request.urlopen(f"https://itunes.apple.com/search?term={q}&country=us&entity=software&limit=25").read())
+            print("PUBLIC SEARCH", q, "->", [x.get("trackName") for x in r.get("results", [])][:10], "| ours found:", any(str(x.get("trackId")) == APP_ID for x in r.get("results", [])))
+        except Exception as e: print("search failed", e)
     for v in vers:
         a = v["attributes"]; print("VERSION", a["versionString"], a.get("appStoreState"), "| earliestReleaseDate", a.get("earliestReleaseDate"), "| created", a.get("createdDate"))
