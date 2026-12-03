@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('http://localhost:8123/test.html?nomovie'); await p.waitForFunction(() => typeof SPR !== 'undefined' && SPR.ready && APP.mode === 'press', null, { timeout: 120000 });
+  await p.goto('http://localhost:8123/test.html?nomovie'); await p.waitForFunction(() => typeof SPR !== 'undefined' && SPR.ready && ['press','title'].includes(APP.mode), null, { timeout: 120000 });
   const res = [];
   for (let ch = 0; ch < 15; ch++) {
     await p.evaluate((ch) => { localStorage.setItem('or3story', JSON.stringify({ name: 'Tom', period: '', ch, stage: 'b1', answers: [], losses: {}, done: false, pick: 'crispr' })); APP.toTitle(); SM.enter(); SM.el('smGo').click(); }, ch);
