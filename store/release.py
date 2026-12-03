@@ -29,12 +29,14 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-PREV, UPDATE = "1.0.1", "1.0.2"   # the version on the store now, and the update to send
-WHATS_NEW = """• RNA Ranger's mRNA Malice: he now draws a real mRNA sword, with its own sword moves for all 7 seconds.
-• CRISPR Ranger: new special, Cas9 Slasher (back + special). A giant pair of molecular scissors replaces the old Repair Choice heal.
-• Story: CRISPR's Prime Editing exosuit is now a full mech with giant scissor hands.
-• Snappier missions: the Nucleus, Rough ER, Golgi, RNA and Membrane missions are now one longer round each.
-• The Nucleus mission is redrawn with real molecules: single-stranded mRNA, the DNA double helix and true nuclear pores."""
+PREV, UPDATE = "1.0.2", "1.0.3"   # the version on the store now, and the update to send
+WHATS_NEW = """• DNA Ranger's Helix Drill: his arm now becomes a spinning double-helix drill for a rising uppercut.
+• ATP Ranger's Overdrive is now a lightning beam that stuns from across the arena.
+• Mitochondria Ranger's ATP Synthase Drill spins the opponent like a rotor for 2 seconds.
+• Membrane Ranger's Selective Guard now blocks every punch and kick (projectiles still get through).
+• Smooth ER Ranger's Detox heals 10 HP and clears status effects, with a short recharge.
+• Calcium Burst now bursts out in every direction, hitting opponents behind you too.
+• Mitosis Ranger's Anaphase flings the opponent all the way across the arena."""
 if task in ("auto", "draft"):   # draft: everything but the submission (so the screenshots can be uploaded first)
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get(PREV), by_ver.get(UPDATE)
