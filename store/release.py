@@ -30,8 +30,14 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
 PREV, UPDATE = "1.0.3", "1.0.4"   # the version on the store now, and the update to send
-WHATS_NEW = """• Story mode: every biology question now has a brand-new, detailed and scientifically accurate illustration.
-• Fixed the cell membrane in several story scenes so it is drawn as one phospholipid bilayer."""
+WHATS_NEW = """• NEW: Versus mode. Connect two Bluetooth controllers and fight a friend on one screen (great mirrored to a TV or classroom display).
+• NEW: CRISPR's gRNA Grapple replaces PAM Check: a glowing strand of guide RNA wraps up the opponent.
+• Story mode: every biology question has a brand-new, detailed and scientifically accurate illustration, and the cell membrane is now drawn as a single phospholipid bilayer.
+• Megaforms in story mode show their science first, then play in slow motion without stopping.
+• Redrawn missions: the RNA mission's mRNA strand and ribosome, and Ribosome Rescue's rough ER, ribosomes and protein channels.
+• Liquid moves look like liquid: rolling waves for cytoplasmic streaming, a bubbling acid pit for the lysosome.
+• Controllers work in story missions, with a key guide beside the action.
+• Smoother fights on phones, and Mitochondria's helmet no longer flickers out."""
 if task in ("auto", "draft"):   # draft: everything but the submission (so the screenshots can be uploaded first)
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get(PREV), by_ver.get(UPDATE)

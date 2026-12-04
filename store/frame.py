@@ -17,6 +17,7 @@ def bg(w, h):
 SETS = {'iphone': ((2868, 1320), 300, 0.78), 'ipad': ((2752, 2064), 400, 0.80)}
 SHOTS = [
   ('mega-mito', 'SUMMON YOUR MEGAFORM', 'Every Megaform is a real structure of the cell'),
+  ('versus', 'NEW: VERSUS MODE', 'Two controllers, one screen. Fight a friend.'),
   ('fight', '14 RANGERS. ONE CELL TO SAVE.', 'Arcade fighting where every move is real biology'),
   ('story', 'A 15-CHAPTER STORY MODE', 'The Phage has hijacked the cell. Illustrated cutscenes all the way.'),
   ('mission', 'MISSIONS INSIDE THE CELL', "Pilot CRISPR's exosuit, sort cargo at the nuclear pores and more"),

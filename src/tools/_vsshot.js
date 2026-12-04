@@ -1,0 +1,12 @@
+// App Store shot of the Versus select screen (two controllers), iPhone 6.9" and iPad 13" sizes. usage: node tools/_vsshot.js OUTDIR
+const { chromium } = require('playwright'); const fs = require('fs'); const out = process.argv[2] || '/tmp/shots';
+const DEV = { iphone: { viewport: { width: 956, height: 440 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, ipad: { viewport: { width: 1376, height: 1032 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+(async () => { const b = await chromium.launch();
+  for (const [name, dev] of Object.entries(DEV)) { fs.mkdirSync(`${out}/${name}`, { recursive: true }); const ctx = await b.newContext(dev); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.addInitScript(() => { const mk = (i) => ({ index: i, id: 'Xbox Wireless Controller', connected: true, mapping: 'standard', timestamp: 0, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }); window.__pads = [mk(0), mk(1)]; navigator.getGamepads = () => window.__pads; });
+    await p.goto('http://localhost:8123/test.html?nomovie&versus&touch'); await p.waitForFunction(() => typeof SPR !== 'undefined' && SPR.ready && ['press', 'title'].includes(APP.mode), null, { timeout: 120000 });
+    const tap = async (pad, i) => { await p.evaluate(([pad, i]) => { const x = window.__pads[pad].buttons[i]; x.pressed = true; x.value = 1; }, [pad, i]); await p.waitForTimeout(120); await p.evaluate(([pad, i]) => { const x = window.__pads[pad].buttons[i]; x.pressed = false; x.value = 0; }, [pad, i]); await p.waitForTimeout(150); };
+    await p.evaluate(() => { APP.toTitle(); APP.mainGo('versus'); }); await p.waitForTimeout(500); await tap(0, 12); await tap(1, 0); await p.waitForTimeout(400);
+    await p.evaluate(() => { const i = (id) => ROSTER.findIndex((r) => r.id === id); APP.cursor[0] = i('crispr'); APP.cursor[1] = i('rna'); APP.drawSel(); document.querySelectorAll('.toast').forEach((t) => (t.className = 'toast')); const t = document.getElementById('buildTag'); if (t) t.style.visibility = 'hidden'; });
+    await p.waitForTimeout(1400); await p.screenshot({ path: `${out}/${name}/versus.png` }); console.log(name, JSON.stringify(await p.evaluate(() => [APP.mode, APP.gameMode, PAD.p2(), document.body.classList.contains('pad')])), errs); await ctx.close(); }
+  await b.close(); })();
