@@ -29,14 +29,9 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-PREV, UPDATE = "1.0.2", "1.0.3"   # the version on the store now, and the update to send
-WHATS_NEW = """• DNA Ranger's Helix Drill: his arm now becomes a spinning double-helix drill for a rising uppercut.
-• ATP Ranger's Overdrive is now a lightning beam that stuns from across the arena.
-• Mitochondria Ranger's ATP Synthase Drill spins the opponent like a rotor for 2 seconds.
-• Membrane Ranger's Selective Guard now blocks every punch and kick (projectiles still get through).
-• Smooth ER Ranger's Detox heals 10 HP and clears status effects, with a short recharge.
-• Calcium Burst now bursts out in every direction, hitting opponents behind you too.
-• Mitosis Ranger's Anaphase flings the opponent all the way across the arena."""
+PREV, UPDATE = "1.0.3", "1.0.4"   # the version on the store now, and the update to send
+WHATS_NEW = """• Story mode: every biology question now has a brand-new, detailed and scientifically accurate illustration.
+• Fixed the cell membrane in several story scenes so it is drawn as one phospholipid bilayer."""
 if task in ("auto", "draft"):   # draft: everything but the submission (so the screenshots can be uploaded first)
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get(PREV), by_ver.get(UPDATE)
