@@ -29,7 +29,7 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-PREV, UPDATE = "1.0.3", "1.0.4"   # the version on the store now, and the update to send
+PREV, UPDATE = "1.0.4", "1.0.5"   # the version on the store now, and the update to send
 WHATS_NEW = """• NEW: Versus mode. Connect two Bluetooth controllers and fight a friend on one screen (great mirrored to a TV or classroom display).
 • NEW: CRISPR's gRNA Grapple replaces PAM Check: a glowing strand of guide RNA wraps up the opponent.
 • Story mode: every biology question has a brand-new, detailed and scientifically accurate illustration, and the cell membrane is now drawn as a single phospholipid bilayer.

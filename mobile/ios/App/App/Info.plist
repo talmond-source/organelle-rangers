@@ -74,5 +74,12 @@
 	<false/>
 	<key>GCSupportsControllerUserInteraction</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Organelle Rangers links with a nearby iPhone or iPad for two-player battles.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_or3-versus._tcp</string>
+		<string>_or3-versus._udp</string>
+	</array>
 </dict>
 </plist>
