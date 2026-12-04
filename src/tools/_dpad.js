@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('http://localhost:8123/test.html?nomovie&touch'); await p.waitForFunction(() => typeof SPR !== 'undefined' && SPR.ready && APP.mode === 'press', null, { timeout: 120000 });
+  await p.evaluate(() => { APP.toTitle(); APP.gameMode = 'training'; APP.picks = ['crispr', 'golgi']; APP.tower = null; APP.startFight(1); });
+  await p.waitForFunction(() => APP.game && APP.game.phase === 'fight', null, { timeout: 30000 });
+  const ev = (type, fx, fy) => p.evaluate(([type, fx, fy]) => { const d = document.getElementById('dpad'), r = d.getBoundingClientRect(); d.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: r.left + r.width * fx, clientY: r.top + r.height * fy, buttons: 1 })); return [...KEYS].filter((k) => k.startsWith('Arrow')).join(','); }, [type, fx, fy]);
+  const x = () => p.evaluate(() => +APP.game.f[0].x.toFixed(2)); const out = {};
+  const x0 = await x(); out.down = await ev('pointerdown', 0.9, 0.5); await p.waitForTimeout(500); const x1 = await x();
+  out.left = await ev('pointermove', 0.1, 0.5); await p.waitForTimeout(500); const x2 = await x();
+  out.upRight = await ev('pointermove', 0.85, 0.15); out.up = await ev('pointerup', 0.85, 0.15); out.x = [x0, x1, x2];
+  console.log(JSON.stringify({ out, errs })); await b.close(); })();

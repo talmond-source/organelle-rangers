@@ -1,0 +1,15 @@
+const { chromium } = require('playwright'); const [url, lay = 'portrait'] = process.argv.slice(2);
+(async () => { const b = await chromium.launch(); const vp = lay === 'portrait' ? { width: 390, height: 844 } : { width: 844, height: 390 };
+  const p = await b.newPage({ viewport: vp, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  await p.goto(url + '&touch'); await p.waitForFunction(() => typeof SPR !== 'undefined' && SPR.ready && APP.mode === 'press', null, { timeout: 120000 });
+  await p.evaluate(() => { APP.toTitle(); APP.gameMode = 'arcade'; APP.picks = ['lysosome', 'cytoplasm']; APP.tower = null; APP.startFight(1); });
+  await p.waitForFunction(() => APP.game && APP.game.phase === 'fight', null, { timeout: 30000 }); await p.waitForTimeout(+(process.argv[4] || 1500));
+  const r = await p.evaluate(() => ({
+    canvases: [...document.querySelectorAll('canvas')].filter((c) => c.offsetParent !== null || getComputedStyle(c).position === 'fixed').map((c) => `${c.id || c.className || '?'} ${c.width}x${c.height} css ${Math.round(c.getBoundingClientRect().width)}x${Math.round(c.getBoundingClientRect().height)}`),
+    anims: document.getAnimations().filter((a) => a.playState === 'running').map((a) => { const t = a.effect && a.effect.target; return (a.animationName || a.constructor.name) + ' @ ' + (t ? (t.id ? '#' + t.id : t.className && t.className.baseVal === undefined ? '.' + String(t.className).split(' ')[0] : t.tagName) : '?'); }),
+    filters: [...document.querySelectorAll('*')].filter((e) => { const s = getComputedStyle(e); return e.offsetParent !== null && (s.filter !== 'none' || s.backdropFilter !== 'none' || (s.boxShadow !== 'none' && s.animationName !== 'none')); }).map((e) => (e.id ? '#' + e.id : e.tagName + '.' + String(e.className).split(' ')[0]) + ' ' + getComputedStyle(e).filter.slice(0, 60)).slice(0, 30),
+    spans: [...new Set([...document.querySelectorAll('span')].filter((e) => e.offsetParent !== null && getComputedStyle(e).filter !== 'none').map((e) => { let q = e; while (q && !q.id) q = q.parentElement; return (q ? '#' + q.id : '?') + ' / ' + e.parentElement.className + ' / ' + getComputedStyle(e).animationName + ' ' + getComputedStyle(e).animationIterationCount; }))],
+    banner: (() => { const b = document.querySelector('.bn-lines'); let q = b; while (q && !q.id) q = q.parentElement; return b ? [q && q.id, getComputedStyle(b).animationIterationCount, getComputedStyle(q).display, getComputedStyle(q).opacity, getComputedStyle(q).visibility] : null; })(),
+    bigImgs: [...document.querySelectorAll('img')].filter((i) => i.offsetParent !== null).map((i) => `${i.id || i.className} nat ${i.naturalWidth}x${i.naturalHeight} css ${Math.round(i.getBoundingClientRect().width)}x${Math.round(i.getBoundingClientRect().height)}`),
+    bgImages: [...document.querySelectorAll('*')].filter((e) => e.offsetParent !== null && getComputedStyle(e).backgroundImage.includes('url')).map((e) => (e.id || e.className) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).slice(0, 15) }));
+  console.log(JSON.stringify(r, null, 1)); await b.close(); })();
