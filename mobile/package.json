@@ -1,7 +1,7 @@
 {
   "name": "organelle-rangers-ios",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "iPhone/iPad app wrapper for Organelle Rangers (Zanmann Studios). The game files are bundled inside the app.",
   "scripts": {
     "web": "node prepare-web.js",

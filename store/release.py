@@ -29,17 +29,8 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-PREV, UPDATE = "1.0.4", "1.0.5"   # the version on the store now, and the update to send
-WHATS_NEW = """• NEW: Multiplayer. Versus with two Bluetooth controllers on one screen (great mirrored to a TV or classroom display), or two iPhones or iPads in the same room, each player on their own device.
-• NEW: CRISPR's gRNA Grapple replaces PAM Check: a glowing strand of guide RNA wraps up the opponent.
-• Story mode: every biology question has a brand-new, detailed and scientifically accurate illustration, and the cell membrane is now drawn as a single phospholipid bilayer.
-• Megaforms in story mode show their science first, then play in slow motion without stopping.
-• Redrawn missions: the RNA mission's mRNA strand and ribosome, and Ribosome Rescue's rough ER, ribosomes and protein channels.
-• Liquid moves look like liquid: rolling waves for cytoplasmic streaming, a bubbling acid pit for the lysosome.
-• Controllers work in story missions, with a key guide beside the action.
-• Cleaner character art: every Ranger and portrait is re-cut, with no leftover white edges or background showing under the arms.
-• Controllers: mission and bio-scan answers highlight properly, and the DNA mission's base buttons are laid out like the controller.
-• Smoother fights on phones, and Mitochondria's helmet no longer flickers out."""
+PREV, UPDATE = "1.0.5", "1.0.6"   # the version on the store now, and the update to send
+WHATS_NEW = """• Helmets stay on: no Ranger shows a mouth or teeth any more. Every faceplate is closed in the story cutscenes, the roll call, the Megaform launch and all the Domain Expansion poses."""
 if task in ("auto", "draft"):   # draft: everything but the submission (so the screenshots can be uploaded first)
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get(PREV), by_ver.get(UPDATE)
