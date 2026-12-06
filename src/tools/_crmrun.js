@@ -13,6 +13,7 @@ const { chromium } = require('playwright'); const [url, id, zone, out] = process
     if (fin && st.startsWith('play')) { if (fin !== last + 'fin') console.log(k, 'boss', fin);
       await P(`(() => { const f = world.fin, B = BOSSES[ranger.id] || BOSSES.finale; if ((f.phase === 'type1' || f.phase === 'type2') && B.strand) { while (f.phase === 'type1' || f.phase === 'type2') B.enter(PAIR_RNA[B.strand()[f.typed.length]]); } if (f.phase === 'battle') { f.killed = 99; enemies.forEach(e => e.hp = 0); } return 1; })()`);
       if (fin === 'battle') { await P(`(player.x = world.length - 20, 1)`); await p.keyboard.press('KeyE'); } }
+    if (!fin && st.startsWith('play')) await P(`(() => { const e = enemies[0]; if (world.boss && e && e.dragon && !world.cleared && BOSSES[ranger.id] && BOSSES[ranger.id].startClash) { if (!world.clash) { world.shieldUnlocked = true; BOSSES[ranger.id].startClash(e); } if (!world.clash.won) { world.clash.k = 1; world.clash.won = .01; } } return 1; })()`);
     if (st.startsWith('dialog')) await p.keyboard.press('Enter');
     else if (st.includes('|q|')) { if (shots++ < 1) await p.screenshot({ path: out + '-q.png' }); await P(`(() => { const q = activeQuestion; $('answers').children[q.order.indexOf(q.q.a)].click(); })()`); await p.waitForTimeout(700); await P(`(() => { const b = $('scanContinue'); b && b.offsetParent && b.click(); })()`); }
     else if (st.includes('MISSION COMPLETE')) { await p.screenshot({ path: out + '-end.png' }); await P(`$('modalActions').querySelector('button').click()`); }

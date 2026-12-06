@@ -29,8 +29,13 @@ except Exception as e: print("reviewSubmissions:", e)
 #   1.0 approved (Pending Developer Release) -> release it to the App Store
 #   1.0 on the store, no 1.1 yet            -> create 1.1, attach the newest 1.1 build, add What's New, submit for review
 #   anything else (still in review, rejected, 1.1 already submitted) -> just report
-PREV, UPDATE = "1.0.5", "1.0.6"   # the version on the store now, and the update to send
-WHATS_NEW = """• Helmets stay on: no Ranger shows a mouth or teeth any more. Every faceplate is closed in the story cutscenes, the roll call, the Megaform launch and all the Domain Expansion poses."""
+PREV, UPDATE = "1.0.6", "1.1.0"   # the version on the store now, and the update to send
+WHATS_NEW = """• Every story mission now plays right inside the game, with the same Ranger sprites as the fights, set in each Ranger's own arena. No separate mission screen to load.
+• The top-down missions (Ring Defense, Detox Spray and Engulf) have brand-new overhead Ranger art and painted floors.
+• Missions play the same on iPhone and iPad, upright or sideways, and with a game controller.
+• Mission bio-scans use the new illustrated science pictures.
+• Every Ranger's helmet matches his finished design again, and Mitochondria Ranger has his new helmet.
+• New Performance Mode in Settings for slower devices, and fight backgrounds can no longer go black."""
 if task in ("auto", "draft"):   # draft: everything but the submission (so the screenshots can be uploaded first)
     by_ver = {v["attributes"]["versionString"]: v for v in vers}
     first, upd = by_ver.get(PREV), by_ver.get(UPDATE)
