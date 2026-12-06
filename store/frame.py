@@ -29,6 +29,7 @@ SHOTS = [
 SRC = os.environ.get('SHOTS', '/tmp/final')   # raw captures from tools/store-shots.js, one file per key: SRC/<device>/<key>.png
 for dev, ((W, H), band, frac) in SETS.items():
     for n, (key, head, sub) in enumerate(SHOTS, 1):
+        if not os.path.exists(f'{SRC}/{dev}/{key}.png'): print(dev, n, key, 'kept (no new capture)'); continue
         im = bg(W, H); d = ImageDraw.Draw(im)
         shot = Image.open(f'{SRC}/{dev}/{key}.png').convert('RGB')
         sh = int((H - band) * 0.93); sw = int(shot.width * sh / shot.height)
