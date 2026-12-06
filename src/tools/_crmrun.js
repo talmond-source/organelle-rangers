@@ -6,9 +6,13 @@ const { chromium } = require('playwright'); const [url, id, zone, out] = process
   await p.evaluate(() => { try { APP.fromGate(); } catch (_) {} }); await p.waitForTimeout(800);
   await p.evaluate(([i, z]) => { window.__res = null; APP.mode = 'mission'; document.getElementById('smMission').hidden = false; if (!CRM) CRM = CRM_BOOT(SPRITE_META); CRM.start({ mission: i, zone: +z, name: 'Tester', done: (d) => (window.__res = d) }); }, [id, zone]);
   await p.waitForTimeout(3000); const P = (c) => p.evaluate((c) => CRM._probe(c), c); let shots = 0, last = '';
-  for (let k = 0; k < 60 && !(await p.evaluate(() => !!window.__res)); k++) {
+  for (let k = 0; k < 90 && !(await p.evaluate(() => !!window.__res)); k++) {
     const st = await P(`mode + '|' + (world.shooter ? world.shooter.phase : '-') + '|' + (activeQuestion && !activeQuestion.solved ? 'q' : '') + '|' + (!$('overlay').hidden ? $('modalTag').textContent : '')`);
     if (st !== last) { console.log(k, st); last = st; }
+    const fin = await P(`world.fin ? world.fin.phase : ''`);
+    if (fin && st.startsWith('play')) { if (fin !== last + 'fin') console.log(k, 'boss', fin);
+      await P(`(() => { const f = world.fin, B = BOSSES[ranger.id] || BOSSES.finale; if ((f.phase === 'type1' || f.phase === 'type2') && B.strand) { while (f.phase === 'type1' || f.phase === 'type2') B.enter(PAIR_RNA[B.strand()[f.typed.length]]); } if (f.phase === 'battle') { f.killed = 99; enemies.forEach(e => e.hp = 0); } return 1; })()`);
+      if (fin === 'battle') { await P(`(player.x = world.length - 20, 1)`); await p.keyboard.press('KeyE'); } }
     if (st.startsWith('dialog')) await p.keyboard.press('Enter');
     else if (st.includes('|q|')) { if (shots++ < 1) await p.screenshot({ path: out + '-q.png' }); await P(`(() => { const q = activeQuestion; $('answers').children[q.order.indexOf(q.q.a)].click(); })()`); await p.waitForTimeout(700); await P(`(() => { const b = $('scanContinue'); b && b.offsetParent && b.click(); })()`); }
     else if (st.includes('MISSION COMPLETE')) { await p.screenshot({ path: out + '-end.png' }); await P(`$('modalActions').querySelector('button').click()`); }

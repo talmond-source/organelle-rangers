@@ -580,7 +580,7 @@ body.lite .logo2,body.lite .logo2 .lgw,body.lite .logo2 .l1,body.lite .logo2 .l2
  #crm.touch.playing.bases #crm-basePad{display:block;position:absolute;inset:0}
  #crm.touch.playing.bases .gba .base{position:absolute;width:34%;height:23.2%;border-radius:50%;background:var(--c)!important;color:#08101c;font-size:min(10vw,44px);box-shadow:0 7px 0 rgba(0,0,0,.5),inset 0 -6px 0 rgba(0,0,0,.2)!important;border:3px solid #ffffff55}
  #crm.touch.playing.bases .gba .base.on,#crm.touch.playing.bases .gba .base:active{background:var(--c)!important;filter:brightness(1.25);transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.5)!important}
- #crm.touch.playing.bases .bc{--c:#ffc83d;left:33%;top:22.9%} #crm.touch.playing.bases .bg{--c:#4aa8ff;left:3%;top:43.4%} #crm.touch.playing.bases .bt{--c:#ff5d78;left:63%;top:43.4%} #crm.touch.playing.bases .ba{--c:#3ddc84;left:33%;top:63.9%}
+ #crm.touch.playing.bases .bg{--c:#4aa8ff;left:33%;top:22.9%} #crm.touch.playing.bases .bt{--c:#ff5d78;left:3%;top:43.4%} #crm.touch.playing.bases .bc{--c:#ffc83d;left:63%;top:43.4%} #crm.touch.playing.bases .ba{--c:#3ddc84;left:33%;top:63.9%}
  #crm.touch.playing.bases #crm-basePad .pairs{position:absolute;left:0;right:0;top:90%;text-align:center;font:12px var(--px);color:#ffe9a8}
 }
 
@@ -676,7 +676,7 @@ body.lite .logo2,body.lite .logo2 .lgw,body.lite .logo2 .l1,body.lite .logo2 .l2
       </div>
       <!-- pause -->
       <div class="menu res" id="pause" hidden><div class="card"><h2>PAUSED</h2><div class="mlist" id="pauseList" style="margin:0 auto"><button class="mbtn" data-p="resume">RESUME</button><button class="mbtn" data-p="dummy">TRAINING DUMMY: <small id="dumMode"></small></button><button class="mbtn" data-p="moves">MOVE LIST</button><button class="mbtn" data-p="select">CHARACTER SELECT</button><button class="mbtn" data-p="menu">MAIN MENU</button></div></div></div>
-      <div id="buildTag">v58</div>
+      <div id="buildTag">v59</div>
       <div id="netWait" hidden>WAITING FOR THE OTHER PHONE…</div>
       <!-- story mode ("Hijacked"): story2d.js -->
       <div id="story" hidden>
@@ -6678,7 +6678,7 @@ function missionControls(M, info) {
     </div></div>`;
 }
 /* the missions already moved from Cell Rescue's frame into the page (crm/), in story order (every device: keyboard, controller, touch) */
-const NATIVE_MISSIONS = ["nucleus", "rna", "ribosome", "rougher", "golgi", "membrane", "cytoplasm", "mito", "atp", "smoother"];
+const NATIVE_MISSIONS = ["nucleus", "rna", "ribosome", "rougher", "golgi", "membrane", "cytoplasm", "mito", "atp", "smoother", "dna", "mitosis", "crispr"];
 const missionNative = (M) => typeof CRM_BOOT === "function" && !new URLSearchParams(location.search).has("frame") && NATIVE_MISSIONS.includes(M.cr);
 const SM = {
   S: null, active: false, wait: null, busy: false, keyNav: null, gen: 0,
