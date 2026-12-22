@@ -8,7 +8,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        // GameViewController (AppDelegate.swift), not Capacitor's plain one: it registers the "Nearby" plugin for
+        // two-phone battles, hides the status bar and keeps edge swipes for the game. The window is built here in code,
+        // so the storyboard's view controller is never used.
+        window?.rootViewController = GameViewController()
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

@@ -3284,7 +3284,8 @@ const NET = (() => {
     return S.link;
   }
   function nativeLink() {
-    const C = window.Capacitor, P = C.registerPlugin ? C.registerPlugin("Nearby") : C.Plugins.Nearby, L = { on: {} };
+    const C = window.Capacitor, P = C.registerPlugin ? C.registerPlugin("Nearby") : C.Plugins && C.Plugins.Nearby, L = { on: {} };
+    if (!P || typeof P.host !== "function") throw Object.assign(new Error("no Nearby plugin"), { missing: true }); // the app was built without its nearby link
     P.addListener("peerFound", (e) => L.on.found(e.id, e.name)); P.addListener("peerLost", (e) => L.on.lost(e.id));
     P.addListener("state", (e) => L.on.state(e.state, e.name));
     P.addListener("data", (e) => { let m; try { m = JSON.parse(e.msg); } catch (_) { return; } L.on.msg(m); });
@@ -3324,7 +3325,7 @@ const NET = (() => {
   function host() { reset(); S.role = "host"; S.slot = 0; S.code = code4(); S.status = "hosting"; link().host("OR3 " + S.code); ui(); }
   function join() { reset(); S.role = "guest"; S.slot = 1; S.status = "browsing"; link().browse("OR3 guest"); ui(); }
   function joinRoom(id) { S.status = "connecting"; S.joining = S.rooms[id] || ""; link().join(id); ui(); }
-  function reset() { pickN = 0; theirPickN = -1; S.on = false; S.helloed = false; S.rooms = {}; S.err = ""; S.match = 0; S.again = [false, false]; S.desyncs = 0; }
+  function reset() { S.why = ""; pickN = 0; theirPickN = -1; S.on = false; S.helloed = false; S.rooms = {}; S.err = ""; S.match = 0; S.again = [false, false]; S.desyncs = 0; }
   function stop() { S.on = false; S.status = "idle"; if (S.link) S.link.stop(); }
   function onFound(id, name) { const m = /OR3 ([0-9]{4})/.exec(name || ""); if (!m) return; S.rooms[id] = m[1]; ui(); }
   function onLost(id) { delete S.rooms[id]; ui(); }
@@ -3401,18 +3402,24 @@ const NET = (() => {
     let h = "";
     if (S.status === "idle") { t.textContent = "NEARBY PHONE"; p.textContent = "Both phones need Organelle Rangers open, with Bluetooth and Wi-Fi turned on (no internet needed). One phone hosts a room; the other joins it."; h = b("host", "HOST A ROOM", "The other phone joins you") + b("join", "JOIN A ROOM", "Find a room on a phone nearby") + b("back", "BACK"); }
     else if (S.status === "hosting") { t.innerHTML = `ROOM <span class="roomcode">${S.code}</span>`; p.textContent = "Waiting for the other phone. On it: Multiplayer \u2192 Nearby phone \u2192 Join a room, then pick room " + S.code + "."; h = b("cancel", "CANCEL"); }
-    else if (S.status === "browsing") { const ids = Object.keys(S.rooms); t.textContent = "JOIN A ROOM"; p.textContent = ids.length ? "Pick the room code shown on the other phone." : "Looking for rooms nearby\u2026 Make sure the other phone has chosen Host a room."; h = ids.map((id) => b("room:" + id, "ROOM " + S.rooms[id])).join("") + b("cancel", "CANCEL"); }
+    else if (S.status === "browsing") { const ids = Object.keys(S.rooms); t.textContent = "JOIN A ROOM"; p.textContent = ids.length ? "Pick the room code shown on the other phone." : "Looking for rooms nearby\u2026 Make sure the other phone has chosen Host a room. Nothing showing up? On both phones, check Settings \u2192 Privacy & Security \u2192 Local Network, and turn Organelle Rangers on."; h = ids.map((id) => b("room:" + id, "ROOM " + S.rooms[id])).join("") + b("cancel", "CANCEL"); }
     else if (S.status === "connecting") { t.textContent = "LINKING\u2026"; p.textContent = S.joining ? `Joining room ${S.joining}\u2026` : "Linking the phones\u2026"; h = b("cancel", "CANCEL"); }
     else if (S.status === "linked") { t.textContent = "LINKED!"; p.textContent = "Getting ready\u2026"; h = b("cancel", "CANCEL"); }
-    else { t.textContent = S.status === "lost" ? "MATCH OVER" : "COULDN'T LINK"; p.textContent = S.status === "lost" ? S.err : `The nearby link didn't start${S.err ? ` (${S.err})` : ""}. Check that Bluetooth and Wi-Fi are on, and that Organelle Rangers may use the local network (Settings \u2192 Privacy & Security \u2192 Local Network).`; h = b("host", "HOST A ROOM") + b("join", "JOIN A ROOM") + b("back", "BACK"); }
+    else { t.textContent = S.status === "lost" ? "MATCH OVER" : "COULDN'T LINK"; p.textContent = S.status === "lost" ? S.err : S.why ? S.why : `The nearby link didn't start${S.err ? ` (${S.err})` : ""}. Check that Bluetooth and Wi-Fi are on, and that Organelle Rangers may use the local network (Settings \u2192 Privacy & Security \u2192 Local Network).`; h = b("host", "HOST A ROOM") + b("join", "JOIN A ROOM") + b("back", "BACK"); }
     if (L.innerHTML !== h) { const keep = APP.sel; L.innerHTML = h; APP.menuSel("linkList", Math.min(keep || 0, L.querySelectorAll(".mbtn").length - 1)); }
   }
   function go(k) {
     AUDIO.sfx("confirm");
-    if (k === "host") return host(); if (k === "join") return join();
-    if (k && k.startsWith("room:")) return joinRoom(k.slice(5));
-    if (k === "cancel") { leave(); S.status = "idle"; return ui(); }
-    if (k === "back") { leave(); return APP.toMulti(); }
+    try {
+      if (k === "host") return host(); if (k === "join") return join();
+      if (k && k.startsWith("room:")) return joinRoom(k.slice(5));
+      if (k === "cancel") { leave(); S.status = "idle"; return ui(); }
+      if (k === "back") { leave(); return APP.toMulti(); }
+    } catch (e) { // never leave a button doing nothing: say what went wrong, and let the next tap start fresh
+      console.warn("NET:", e); S.link = null; S.on = false; S.status = "error";
+      S.err = e && e.missing ? "" : (e && e.message) || String(e); S.why = e && e.missing ? "This copy of Organelle Rangers can't use the nearby link. Update the app on both phones (App Store or TestFlight), then try again." : ""; ui();
+      if (k === "back") APP.toMulti();
+    }
   }
   function menu() { if (!S.on && S.status !== "lost" && S.status !== "error") S.status = "idle"; ui(); }
 
